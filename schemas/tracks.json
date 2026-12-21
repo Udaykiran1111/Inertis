@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tracks",
+  "description": "Stage 1b/1c output: raw tracked detections per frame (pixels, real timestamps), per-track summary, and fragments (tracks too short for trajectories, kept for Stage 8 tiebreakers). Approved by the operator.",
+  "type": "object",
+  "required": ["clip_id", "detector", "timestamp_source", "frames_processed", "min_track", "records", "tracks", "fragments"],
+  "properties": {
+    "clip_id": {"type": "string"},
+    "detector": {
+      "type": "object",
+      "required": ["weights", "imgsz", "vid_stride", "conf", "tracker", "classes"],
+      "properties": {
+        "weights": {"type": "string"},
+        "imgsz": {"type": "integer", "minimum": 32},
+        "vid_stride": {"type": "integer", "minimum": 1},
+        "conf": {"type": "number", "minimum": 0, "maximum": 1},
+        "tracker": {"type": "string"},
+        "classes": {"type": "array", "items": {"type": "integer"}}
+      }
+    },
+    "timestamp_source": {"type": "string"},
+    "frames_processed": {"type": "integer", "minimum": 0},
+    "min_track": {
+      "type": "object",
+      "required": ["min_detections", "min_span_s"],
+      "properties": {
+        "min_detections": {"type": "integer", "minimum": 1},
+        "min_span_s": {"type": "number", "minimum": 0}
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["frame", "t", "track_id", "cls_id", "cls_name", "conf", "box_xyxy"],
+        "properties": {
+          "frame": {"type": "integer", "minimum": 0},
+          "t": {"type": "number"},
+          "track_id": {"type": "integer"},
+          "cls_id": {"type": "integer"},
+          "cls_name": {"type": "string"},
+          "conf": {"type": "number", "minimum": 0, "maximum": 1},
+          "box_xyxy": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}
+        }
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["track_id", "n_detections", "t_first", "t_last", "span_s", "class_shares", "majority_class", "majority_share", "median_box_height_px", "is_fragment"],
+        "properties": {
+          "track_id": {"type": "integer"},
+          "n_detections": {"type": "integer", "minimum": 1},
+          "t_first": {"type": "number"},
+          "t_last": {"type": "number"},
+          "span_s": {"type": "number", "minimum": 0},
+          "class_shares": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}},
+          "majority_class": {"type": "string"},
+          "majority_share": {"type": "number", "minimum": 0, "maximum": 1},
+          "median_box_height_px": {"type": "number", "minimum": 0},
+          "is_fragment": {"type": "boolean"}
+        }
+      }
+    },
+    "fragments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["track_id", "n_detections", "span_s", "reasons"],
+        "properties": {
+          "track_id": {"type": "integer"},
+          "n_detections": {"type": "integer", "minimum": 1},
+          "span_s": {"type": "number", "minimum": 0},
+          "reasons": {"type": "array", "items": {"type": "string", "enum": ["too_few_detections", "too_short_span"]}, "minItems": 1}
+        }
+      }
+    }
+  }
+}

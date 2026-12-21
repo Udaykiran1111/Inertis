@@ -1,0 +1,130 @@
+{
+  "clip_id": "example_clip_not_real_data",
+  "fps_nominal": 20,
+  "timestamps_s": [
+    0.0,
+    0.05,
+    0.1
+  ],
+  "calibration": {
+    "homography": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "scale_ref": {
+      "description": "lane width",
+      "value_m": 3.5
+    }
+  },
+  "vehicles": [
+    {
+      "id": 1,
+      "class": "car",
+      "points": [
+        {
+          "frame": 0,
+          "t": 0.0,
+          "x_m": 0.0,
+          "y_m": 0.0,
+          "speed_mps": 10.0,
+          "heading_deg": 0.0,
+          "var_pos_m2": 0.04,
+          "var_speed_mps2": 0.25,
+          "var_heading_deg2": 4.0,
+          "conf": 0.9,
+          "quality_flags": []
+        },
+        {
+          "frame": 1,
+          "t": 0.05,
+          "x_m": 0.5,
+          "y_m": 0.0,
+          "speed_mps": 10.0,
+          "heading_deg": 0.0,
+          "var_pos_m2": 0.04,
+          "var_speed_mps2": 0.25,
+          "var_heading_deg2": 4.0,
+          "conf": 0.9,
+          "quality_flags": []
+        },
+        {
+          "frame": 2,
+          "t": 0.1,
+          "x_m": 1.0,
+          "y_m": 0.0,
+          "speed_mps": 10.0,
+          "heading_deg": 0.0,
+          "var_pos_m2": 0.05,
+          "var_speed_mps2": 0.25,
+          "var_heading_deg2": 4.0,
+          "conf": 0.85,
+          "quality_flags": [
+            "motion_blur_moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "class": "motorcycle",
+      "points": [
+        {
+          "frame": 0,
+          "t": 0.0,
+          "x_m": 10.0,
+          "y_m": 0.0,
+          "speed_mps": 8.0,
+          "heading_deg": 180.0,
+          "var_pos_m2": 0.06,
+          "var_speed_mps2": 0.25,
+          "var_heading_deg2": 4.0,
+          "conf": 0.8,
+          "quality_flags": []
+        },
+        {
+          "frame": 1,
+          "t": 0.05,
+          "x_m": 9.6,
+          "y_m": 0.0,
+          "speed_mps": 8.0,
+          "heading_deg": 180.0,
+          "var_pos_m2": 0.06,
+          "var_speed_mps2": 0.25,
+          "var_heading_deg2": 4.0,
+          "conf": 0.8,
+          "quality_flags": []
+        },
+        {
+          "frame": 2,
+          "t": 0.1,
+          "x_m": 9.2,
+          "y_m": 0.0,
+          "speed_mps": 8.0,
+          "heading_deg": 180.0,
+          "var_pos_m2": 0.07,
+          "var_speed_mps2": 0.25,
+          "var_heading_deg2": 4.0,
+          "conf": 0.78,
+          "quality_flags": []
+        }
+      ]
+    }
+  ],
+  "quality_gate": {
+    "passed": true,
+    "reasons": []
+  }
+}

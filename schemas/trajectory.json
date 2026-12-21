@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trajectory",
+  "type": "object",
+  "required": [
+    "clip_id",
+    "fps_nominal",
+    "timestamps_s",
+    "calibration",
+    "vehicles",
+    "quality_gate"
+  ],
+  "properties": {
+    "clip_id": {
+      "type": "string"
+    },
+    "fps_nominal": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "timestamps_s": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "required": [
+        "homography",
+        "scale_ref"
+      ],
+      "properties": {
+        "homography": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "scale_ref": {
+          "type": "object",
+          "required": [
+            "description",
+            "value_m"
+          ],
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "value_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "vehicles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "points"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "car",
+              "truck",
+              "bus",
+              "motorcycle",
+              "bicycle",
+              "person",
+              "auto_rickshaw",
+              "other"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "frame",
+                "t",
+                "x_m",
+                "y_m",
+                "speed_mps",
+                "heading_deg",
+                "var_pos_m2",
+                "var_speed_mps2",
+                "var_heading_deg2",
+                "conf",
+                "quality_flags"
+              ],
+              "properties": {
+                "frame": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "t": {
+                  "type": "number"
+                },
+                "x_m": {
+                  "type": "number"
+                },
+                "y_m": {
+                  "type": "number"
+                },
+                "speed_mps": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "heading_deg": {
+                  "type": "number"
+                },
+                "var_pos_m2": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "var_speed_mps2": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "var_heading_deg2": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "conf": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "quality_flags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "quality_gate": {
+      "type": "object",
+      "required": [
+        "passed",
+        "reasons"
+      ],
+      "properties": {
+        "passed": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+# Pipeline settings. Values marked ASSUMPTION are starting points, not validated facts.
+detector:
+  weights: models/yolo26m_detrac/best.pt   # detector v2 (UA-DETRAC yolo26m) default. Private, never commit
+  fallback_weights: yolo11n.pt
+  imgsz: 960                     # detector v2 training imgsz
+  vid_stride: 1                  # every frame; contact window needs it
+  conf: 0.25                     # ASSUMPTION
+  classes: [0, 1, 2, 3, 5, 7]    # COCO ids: person, bicycle, car, motorcycle, bus, truck
+  tracker: bytetrack.yaml        # Ultralytics built-in ByteTrack
+  botsort_reid:                  # BoT-SORT + appearance ReID. Default OFF.
+    enabled: false               # true -> detector.tracker is replaced by the file below (separate track cache)
+    tracker: config/trackers/botsort_reid.yaml
+  class_names:                   # COCO id -> name (fixed by the pretrained weights)
+    0: person
+    1: bicycle
+    2: car
+    3: motorcycle
+    5: bus
+    7: truck
+  rescue:                        # re-detect around candidate events (cars merged at contact)
+    enabled: true
+    n_top: 3                     # top 3 Stage 8 candidate events (any score) + the strongest anomaly peak
+    half_window_s: 2.0           # +-2 s around each, every frame (native fps)
+    conf: 0.10
+    stitch_iou: 0.5              # ASSUMPTION: window track = base track if mean IoU over shared frames >= this
+    continue_iou: 0.3            # ASSUMPTION: or if its first/last box overlaps a base box within continue_s
+    continue_s: 0.5              # ASSUMPTION
+    dup_iou: 0.5                 # ASSUMPTION: a window box overlapping a base box of the frame is a duplicate (dropped)
+  class_map_by_name:             #: model class NAME -> pipeline class (ids resolved from the weights' names).
+    person: person               # old COCO weights resolve to the same ids/names as `classes`/`class_names` above
+    car: car
+    van: car                     # physics.yaml has no van mass range -> car range
+    truck: truck
+    bus: bus
+    motorcycle: motorcycle       # two-wheelers -> existing 'unsupported vehicle type' path
+    bicycle: bicycle
+  vehicle_classes: [car, motorcycle, bicycle, bus, truck]   # only these go into trajectory.json
+video:
+  blur_sample_frames: 30         # ASSUMPTION, frames sampled evenly for the blur probe
+  max_probe_dt_log: 5            # how many irregular dt values to list in probe.json
+annotate:
+  trail_length: 15               # ASSUMPTION, processed frames of trail per track
+  codec: libx264                 # h264 via PyAV
+  timing: real_timestamps        # frame pts from real timestamps (variable frame rate)
+  crf: 20                        # ASSUMPTION, h264 quality
+  box_thickness: 2
+  font_scale: 0.5
+calibration_auto:                # Stage 1d-auto; all values ASSUMPTION
+  moge_model: Ruicheng/moge-2-vitl-normal   # pretrained MoGe-2 (download allowed; never trained on real footage)
+  moge_num_tokens: 1800          # ASSUMPTION, ViT tokens (MoGe suggests 1200-2500)
+  background_frames: 60          # frames sampled evenly for the median background
+  conf_min: 0.25                 # boxes used for road points and the size check
+  border_px: 4                   # boxes touching the image border are not used
+  min_road_points: 50
+  ransac_iters: 400
+  ransac_max_points: 3000        # ASSUMPTION, RANSAC hypotheses scored on a seeded subsample (speed); final LS on all inliers
+  ransac_inlier_m: 0.15          # ASSUMPTION, point-to-plane distance for an inlier (metres, MoGe scale)
+  bootstrap_n: 200               # plane refits over tracks resampled with replacement
+  seed: 42
+  scale_disagree_frac: 0.25      # |size scale - MoGe scale| > 25 % -> widen + flag "scale disagreement"
+  min_track_dets: 5
+  min_track_move_m: 2.0          # ASSUMPTION, track must move this far for a ground heading
+  size_priors:                   # ASSUMPTION ranges used only for the scale cross-check
+    car:
+      length_m: [3.4, 5.3]       # segment averages A 3.65 m ... D 4.70 m, SUVs up to 5.3 m (JATO data via Motor1,
+                                 # https://www.motor1.com/news/744975/why-cars-are-getting-bigger/); India sub-4 m rule
+                                 # (many cars just under 4.0 m, https://www.evoindia.com/article/the-impact-of-lower-taxation-on-sub-four-meter-cars).
+                                 # Lower end 3.4 m from the CBS 2000 B-segment table (https://www.cbs.nl/en-gb/news/2008/17/car-lease-rates-considerably-down/size-of-the-vehicle).
+      width_m: [1.5, 2.0]        # ASSUMPTION, NO CITED SOURCE FOUND (search 2026-11-28 found no per-segment width statistics)
+replay:                          # replay writer; class defaults used until a measured footprint exists
+  class_size:                    # ASSUMPTION ranges (car length cited in calibration_auto.size_priors; the rest uncited)
+    car:   {length_m: [3.4, 5.3], width_m: [1.5, 2.0], height_m: [1.4, 1.9]}
+    truck: {length_m: [5.0, 12.0], width_m: [1.9, 2.6], height_m: [2.2, 4.0]}
+    bus:   {length_m: [8.0, 12.5], width_m: [2.3, 2.6], height_m: [2.8, 3.6]}
+  class_colour: {car: "#8a8f99", truck: "#7a6e5a", bus: "#5a6e7a"}   # neutral render colours, source class_default
+  texture_m_per_px: 0.05         # ASSUMPTION, ground texture resolution
+  texture_margin_m: 5.0          # ASSUMPTION, margin around the tracked ground points
+  texture_max_extent_m: 150.0    # ASSUMPTION, cap (far-field ground points blow up near the horizon)
+trajectory:
+  max_interp_gap_frames: 3       # ASSUMPTION; NOT applied (1e does not interpolate; fits use real timestamps)
+  min_track_detections: 5        # ASSUMPTION, shorter tracks are listed as fragments
+  min_track_span_s: 0.3          # ASSUMPTION, real-time span
+  ground_point: bottom_centre    # ASSUMPTION, box point projected to the road plane
+  area_inflation:                # change 2: partial/merged boxes get larger position variance
+    ref_frames: 5                # ASSUMPTION, rolling median of box area over the previous N frames
+    tolerance: 0.3               # ASSUMPTION, var *= 1 + (|A/A_med - 1| / tolerance)^2
+  min_speed_for_heading_mps: 0.5 # ASSUMPTION, below this heading is held and flagged
+  heading_undefined_var_deg2: 8100.0  # ASSUMPTION, large variance used when heading is undefined
+  savgol_window: 7               # ASSUMPTION, frames, must be odd
+  savgol_polyorder: 2            # ASSUMPTION
+  variance:
+    model: bbox_size             # larger box => smaller position variance
+    ref_box_height_px: 100       # ASSUMPTION
+    ref_var_m2: 0.04             # ASSUMPTION
+quality_gate:
+  min_width_px: 640              # ASSUMPTION
+  min_height_px: 360             # ASSUMPTION
+  max_gap_s: 0.2                 # ASSUMPTION, largest real frame interval
+  max_duplicate_share: 0.05      # ASSUMPTION, share of frames identical to the previous one
+  duplicate_diff_percentile: 99.9  # ASSUMPTION: a duplicate has NO local change; use a high percentile of |diff|, not the mean
+  duplicate_max_abs_diff: 3.0    # ASSUMPTION, grey levels (compression noise); below this at that percentile = duplicate
+  min_mean_conf: 0.4             # ASSUMPTION
+  min_blur_laplacian_var: 50.0   # ASSUMPTION, kept; measured on whole frame and on the crash region when given
+stage8_version: v1               # v1 = hard gates (default); v2 = learned pair ranker (config/physics.yaml stage8.rank))
+paths:
+  clips_dir: data/clips
+  cache_dir: data/cache
+  results_dir: results

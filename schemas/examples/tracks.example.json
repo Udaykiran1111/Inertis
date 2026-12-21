@@ -1,0 +1,18 @@
+{
+  "clip_id": "example_clip_not_real_data",
+  "detector": {"weights": "yolo26n.pt", "imgsz": 640, "vid_stride": 1, "conf": 0.25, "tracker": "bytetrack.yaml", "classes": [0, 1, 2, 3, 5, 7]},
+  "timestamp_source": "pyav",
+  "frames_processed": 3,
+  "min_track": {"min_detections": 5, "min_span_s": 0.3},
+  "records": [
+    {"frame": 0, "t": 0.0, "track_id": 1, "cls_id": 2, "cls_name": "car", "conf": 0.8, "box_xyxy": [10, 20, 60, 50]},
+    {"frame": 1, "t": 0.0417, "track_id": 1, "cls_id": 2, "cls_name": "car", "conf": 0.79, "box_xyxy": [12, 20, 62, 50]},
+    {"frame": 2, "t": 0.125, "track_id": 1, "cls_id": 2, "cls_name": "car", "conf": 0.81, "box_xyxy": [15, 20, 65, 50]}
+  ],
+  "tracks": [
+    {"track_id": 1, "n_detections": 3, "t_first": 0.0, "t_last": 0.125, "span_s": 0.125, "class_shares": {"car": 1.0}, "majority_class": "car", "majority_share": 1.0, "median_box_height_px": 30.0, "is_fragment": true}
+  ],
+  "fragments": [
+    {"track_id": 1, "n_detections": 3, "span_s": 0.125, "reasons": ["too_few_detections", "too_short_span"]}
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "clip_id": "example_clip_not_real_data",
+  "vehicles": [
+    {
+      "id": 1,
+      "class": "car",
+      "stage9_path": "rigid_body",
+      "corrected_points": [
+        {
+          "t": 0.0,
+          "x_m": 0.0,
+          "y_m": 0.0
+        },
+        {
+          "t": 0.1,
+          "x_m": 1.0,
+          "y_m": 0.0
+        }
+      ],
+      "pre_impact_speed_range_mps": [
+        9.0,
+        11.0
+      ],
+      "post_impact_speed_range_mps": [
+        5.0,
+        7.0
+      ]
+    },
+    {
+      "id": 2,
+      "class": "motorcycle",
+      "stage9_path": "separation_slide",
+      "corrected_points": [
+        {
+          "t": 0.0,
+          "x_m": 10.0,
+          "y_m": 0.0
+        },
+        {
+          "t": 0.1,
+          "x_m": 9.2,
+          "y_m": 0.0
+        }
+      ],
+      "pre_impact_speed_range_mps": null,
+      "post_impact_speed_range_mps": [
+        3.0,
+        6.0
+      ]
+    }
+  ],
+  "closing_speed_range_mps": [
+    16.0,
+    20.0
+  ],
+  "impact_angle_range_deg": [
+    170.0,
+    190.0
+  ],
+  "impact": {
+    "t_range_s": [
+      0.8,
+      1.0
+    ],
+    "region": {
+      "road_xy_m": [
+        5.0,
+        0.0
+      ],
+      "radius_m": 1.5
+    }
+  },
+  "flags": [
+    "pre_impact_speed_not_identifiable_for_vehicle_2"
+  ],
+  "disclaimer": "Estimates with ranges. No fault or liability determination."
+}

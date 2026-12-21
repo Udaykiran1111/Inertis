@@ -1,0 +1,223 @@
+# Physics settings. Every numeric default below is an ASSUMPTION to be replaced by a cited value
+# before the paper is finalised. Report sensitivity to these values.
+g: 9.81
+surface:
+  default: dry
+  dry:
+    mu_range: [0.7, 0.9]         # ASSUMPTION; the ceiling test uses the upper end (conservative)
+  wet:
+    mu_range: [0.4, 0.6]         # ASSUMPTION
+restitution:
+  sweep: [0.05, 0.5]             # ASSUMPTION; e near 0 makes pre-impact speeds not identifiable
+  citations:                     # decisions S + V. Cite each paper for its OWN result only (abstracts read; full texts SAE-subscription)
+    - "Howard, Bomar, Bare, 'Vehicle Restitution Response in Low Velocity Collisions', SAE 931842 (1993): measured e 0.2-0.4 at delta-v about 2-5 mph (vehicle-to-vehicle rear and barrier tests). Background statements of the abstract are NOT cited."
+    - "Monson, Germane, 'Determination and Mechanisms of Motor Vehicle Structural Restitution from Crash Test Data', SAE 1999-01-0097 (1999), NHTSA crash tests: restitution generally decreases with impact speed. No number taken."
+  sweep_note: "sweep [0.05, 0.5] kept (operator decision V); ASSUMPTION, not derived from the citations"
+slide:
+  bike_mu_range: [0.4, 0.7]      # ASSUMPTION placeholder
+  rider_mu_range: [0.4, 0.7]     # ASSUMPTION placeholder
+mass_range_kg:                   # defaults, ASSUMPTION (cite before the paper)
+  car: [1000, 2200]
+  truck: [3500, 20000]
+  bus: [8000, 18000]
+  auto_rickshaw: [350, 600]
+  motorcycle: [180, 330]
+  bicycle: [60, 120]
+vehicles:                        # masses are ASSUMPTIONS
+  car:            {path: rigid_body,       mass_kg: 1300}
+  truck:          {path: rigid_body,       mass_kg: 8000}
+  bus:            {path: rigid_body,       mass_kg: 10000}
+  auto_rickshaw:  {path: rigid_body,       mass_kg: 450}
+  motorcycle:     {path: separation_slide, mass_bike_kg: 180, mass_rider_kg: 75}
+  bicycle:        {path: separation_slide, mass_bike_kg: 15,  mass_rider_kg: 70}
+stage8:
+  time_hint:                     # EVALUATION ONLY (time-oracle / ASSISTED analysis). The product pipeline never passes a
+    half_window_s: 1.5           # hint; the evaluator passes time_hint_s per clip. Events must overlap [hint-1.5, hint+1.5] s
+  merge_vanish:                  # merge / vanish contact evidence; used only when the ranker accepts none
+    enabled: true
+    window_s: 0.5                # become one box / both end within 0.5 s
+    merge_iou_min: 0.5           # merged box IoU with the union of their last boxes
+    vanish_car_lengths: 1.0      # both end within 1 car length (car length px = larger last-box width, ASSUMPTION)
+    approach_s: 0.5              # ASSUMPTION: centre distance (box heights) must decrease over this time before the end
+    match_tol_s: 0.15            # ASSUMPTION: a track counts as present at t if it has a box within this time
+    min_track_dets: 5            # ASSUMPTION
+    border_frac: 0.02            # ASSUMPTION: tracks ending at the image border are exits, not contacts
+    clip_end_margin_s: 0.5       # ASSUMPTION: tracks ending this close to the clip end are ignored
+    event_half_window_s: 0.5     # ASSUMPTION: reported impact-time range = event time +- this
+  temporal_prior:                # "when" prior, ORDERING of competing events only
+    enabled: true                # ranker scores and thresholds (0.9921 / 0.98544) unchanged
+    weight: 0.0                  # 0 = off. 0.5 was tried and made the timing worse
+    sigma_s: 2.0                 # CHOSEN ON DEV, seconds
+    n_peaks: 3                   # ASSUMPTION
+    min_sep_s: 2.0               # ASSUMPTION, peaks at least this far apart
+    width_px: 320                # frame difference on a 320 px greyscale copy
+    fallback_box_bottom_pct: 5   # ASSUMPTION, road region without a calibration (sim): rows below this percentile of box bottoms
+    track_min_dets: 5            # ASSUMPTION, tracks shorter than this give no velocity-change samples
+  baseline_window_s: 1.5         # rolling baseline length
+  z_threshold: 3.5               # tunable, tune only on the tune half
+  pair_time_tolerance_s: 0.3
+  ceiling_k_sigma: 2             # lower bound = estimate minus k sigma
+  ceiling_use_mu_max: true
+  split:
+    seed: 42
+    tune_fraction: 0.5
+  units: pixel                   # pixel mode until 1d calibration exists; speeds normalised by body length (BL = median box diagonal)
+  ground_point: bottom_centre    # same as pipeline trajectory.ground_point
+  contact:
+    crash_time_tolerance_s: 1.0
+    iou_contact: 0.05            # ASSUMPTION
+    gap_diag: 1.5                # ASSUMPTION, gap_px = gap_diag x box diagonal
+    area_jump: 0.30              # ASSUMPTION
+    area_ref_frames: 5           # ASSUMPTION (area_mode median_ref only)
+    area_mode: per_frame         # was median_ref (|A/median(prev 5) - 1| <= area_jump)
+    area_jump_per_frame: 0.15    # ASSUMPTION: |A_f / A_adjacent - 1| <= 0.15 per frame
+    iou_sep: 0.05                # ASSUMPTION
+    k_sep: 3                     # ASSUMPTION, consecutive processed frames
+    guard_frames: 1              # ASSUMPTION
+    iou_dup: 0.3                 # ASSUMPTION
+    conf_min: 0.25               # ASSUMPTION
+    reacquire_min_dropout_s: 0.25  # round-8 re-acquired = dropout >= 0.25 s
+    separation_horizon_s: 2.0    # kept as config value; post bodies must appear within this time after t_cs
+    tiebreak_ambiguous_ratio: 1.2  # round-8 runner-up within 20% of the chosen body's distance -> "ambiguous"
+    t_fit_s: 1.0                 # round-8 clean frames counted only within T_fit of the window, each side
+    n_min: 4                     # was 5 (N_min); sim crash vehicles appear late
+    rest_window_s: 0.5           # (stopped-motion end of contact); ASSUMPTION value
+    rest_disp_bl: 0.15           # ASSUMPTION: "at rest" = each centre moves < this many body lengths over rest_window_s
+    rest_min_centre_dist_bl: 0.5 # ASSUMPTION: the two resting bodies' centres at least this far apart (not a duplicate box)
+    max_eligible_bodies: 5       # ASSUMPTION: body pairs searched among the 5 best-ranked eligible bodies
+    max_window_s: 2.0            # ASSUMPTION: contact is brief; window incl. detection dropout capped
+    impact_margin_frames: 1      #: one processed frame added to each end of the impact-time range
+    t_min_s: 0.15                # was 0.3 (T_min); 4 frames at 20 fps span 0.15 s
+    touch_gap_frac: 0.05         # v2 step 1, ASSUMPTION: "touch" = box edge gap <= 5 % of the smaller box diagonal
+    episode_merge_s: 0.5         # ASSUMPTION: contact frames closer than this belong to one episode
+    max_episodes_per_pair: 4     # ASSUMPTION: cap on contact episodes evaluated per pair (earliest first)
+  rank:                          # Stage 8 v2 ranker; trained by inertis_research.ranker.train_pair_ranker on sim TRAIN only
+    model_path: models/stage8_ranker_v2.json   # private, like the detector weights
+    v3:                          # v3: robust to a vehicle appearing only at / just before contact
+      model_path: models/stage8_ranker_v3.json
+      model_features: [gap_min, log_gap, iou_max, contact_frac, contact_frac_after, touched, t_dv_max, t_dv_min,
+                       t_rel_drop, t_closing_pre, t_speed_post_max, t_heading_chg, born_near, ends_near, cover_pre_min,
+                       cover_post_min, log_size, size_ratio, missing_pre, missing_post, pre_frames_min, pre_frames_max,
+                       born_at_contact, gap_post_end, t_speed_post_min, t_post_heading_chg, t_sep_post,
+                       t_born_at_contact, t_pre_missing]
+    pre_s: 1.0                   # ASSUMPTION, window before the episode start for pre-contact motion
+    post_start_s: 0.25           # ASSUMPTION, post window start after the episode start
+    post_end_s: 1.25             # ASSUMPTION
+    contact_s: 1.0               # ASSUMPTION, window after the episode start for gap / overlap / contact persistence
+    min_fit_points: 3            # minimum points for a velocity fit
+    heading_min_speed_bl: 0.2    # ASSUMPTION, body lengths/s; heading change only above this speed
+    speed_eps_bl: 0.1            # ASSUMPTION, body lengths/s; regulariser of the relative speed drop
+    birth_end_near_s: 0.5        # ASSUMPTION, a track starting / ending this close to t0 counts as "near"
+    two_wheeler_classes: [motorcycle, bicycle]
+    log_gap_eps: 0.01            # ASSUMPTION, log(gap_min + eps) feature
+    born_at_contact_s: 0.25      # v3, ASSUMPTION: a track starting within this of t0 'starts at contact'
+    model_features: [gap_min, log_gap, iou_max, contact_frac, contact_frac_after, touched, t_dv_max, t_dv_min,
+                     t_rel_drop, t_closing_pre, t_speed_post_max, t_heading_chg, born_near, ends_near, cover_pre_min,
+                     cover_post_min, log_size, size_ratio, missing_pre, missing_post]   # motion enters only via the touch interaction (TRAIN diagnostics)
+    l2: 1.0                      # ASSUMPTION, L2 penalty on standardised features
+    n_folds: 5                   # out-of-fold models for the TRAIN-video evaluation and the threshold
+    fa_cap: 0.05                 # verdict threshold so false accepts on TRAIN singles <= 5 %
+    pos_window_s: 1.0            # ASSUMPTION, a labelled-pair episode is a positive if |t0 - accident time| <= this
+    seed: 2026
+    noise:                       # detector-like noise on oracle tracks (training only), ASSUMPTION values
+      n_noisy_copies: 2
+      edge_sigma_frac: 0.03      # box edge jitter, fraction of the box diagonal
+      scale_range: [1.0, 1.08]   # detector boxes slightly looser than tight GT boxes
+      drop_prob: 0.05            # missed detections
+      min_diag_frac: 0.015       # boxes smaller than this fraction of the frame diagonal are missed
+      id_switch_prob: 0.3        # per track: split into two ids at a random frame
+      contact_switch_prob: 0.3   # v3, ASSUMPTION: one labelled-pair vehicle gets a new id at the labelled contact (training only)
+  v3:                            # Stage 8 v3: code changes only, v2 ranker weights unchanged
+    legacy_gate: false           # A1: false = graceful gate (blur / gaps / duplicates / resolution / conf -> flags + wider ranges);
+                                 #     true = old Stage 1f gate rejects the clip (v1/v2 behaviour)
+    min_side_frames: 2           # A1, reject only if the contact window has < 2 usable frames on either side
+    side_window_s: 1.0           # ASSUMPTION (= contact.t_fit_s): usable frames counted within this time of the contact, each side
+    contact_n_min: 2             # A1: clean frames per side for the motion test (v2: contact.n_min 4)
+    contact_t_min_s: 0.0         # A1: no minimum span (v2: contact.t_min_s 0.15); 2 frames suffice
+    # A2: windows in seconds; frame counts derived per clip from the median frame interval dt (round(x / dt), min shown)
+    sep_s: 0.15                  # = v2 k_sep 3 frames at 20 fps; k_sep = max(2, round(sep_s / dt))
+    guard_s: 0.05                # = v2 guard_frames 1 at 20 fps; guard = round(guard_s / dt) (0 frames at <= 10 fps)
+    impact_margin_s: 0.05        # = v2 impact_margin_frames 1 at 20 fps; margin = max(1, round(impact_margin_s / dt))
+    persist_s: 0.15              # = v2 motion.k_persist 3 at 20 fps; k_persist = max(1, round(persist_s / dt))
+    area_jump_rate_per_s: 3.0    # = v2 area_jump_per_frame 0.15 per 0.05 s; tolerance = rate x |dt between the two frames|
+    # A1: range widening for degraded input (all ASSUMPTION values, not fitted)
+    widen:
+      speed_frac_per_flag: 0.10  # ASSUMPTION: each quality flag widens every speed range by 10 % of its end values
+      time_gap_factor: 0.5       # ASSUMPTION: each end of the impact-time range widened by 0.5 x the largest frame
+                                 #   interval within side_window_s of the range when that interval exceeds quality_gate.max_gap_s
+      duplicate_frames: 1        # ASSUMPTION: with the duplicate flag, each end widened by this many median frame intervals
+    # A4: two-level verdict on the v2 ranker score (no retraining)
+    low_fa_cap: 0.10             # false accepts on sim TRAIN + VAL singles <= 10 %
+    threshold_low: 0.985440      # inertis_research.ranker.threshold_low 2026-11-30 FA 3/36 singles samples
+    threshold_low_source:
+      train_rows: data/cache/ranker_rows_step2.json     # cached sim TRAIN feature rows (v2 training run)
+      val_runs: [results/eval/runs_v2/v2_step2_oracle_val_Uon, results/eval/runs_v2/v2_step2_detector_val_Uon]
+    # A5: competing events
+    n_report: 3                  # top 3 events reported in collision_event.json
+  identity:                      #: colour + path cues; resolve only if both agree
+    max_frames: 10               # ASSUMPTION, clean frames sampled per body for the colour histogram
+    inner_frac: 0.15             # ASSUMPTION, box shrunk by this fraction per side before the histogram
+  classes:                       # + round-8
+    share_stable: 0.8            # ASSUMPTION; below this = FLAG "class uncertain" + mass hull (not a fail)
+    share_keep: 0.10             # ASSUMPTION; mass hull over classes with share >= this
+    h_min_px: 32.0               # ASSUMPTION; below = FLAG "small box" + mass hull, not a fail
+    unsupported: [bicycle, motorcycle]
+  motion:                        # + amendments (b); all ASSUMPTION
+    k_sigma: 2.0
+    pos_sigma_frac_h: 0.05       # ASSUMPTION, pixel position sigma = frac x box height
+    dv_min_bl_s: 0.5             # ASSUMPTION, pixel mode (BL/s)
+    dv_min_mps: 2.0              # ASSUMPTION, calibrated mode (not used until 1d)
+    dtheta_min_deg: 15.0
+    heading_min_speed_bl_s: 0.5  # ASSUMPTION, heading change only judged above this speed (both sides)
+    heading_min_speed_mps: 1.0   # ASSUMPTION, metric mode equivalent
+    h_both_assignments: true     # ON after the labelled VAL check 2026-11-29 (singles false accepts 0/3 -> 0/3 oracle and detector;
+    k_persist: 3
+    ca_min_n: 8                  # step 5: constant-acceleration fit only if N >= 8, else constant velocity
+    occlusion_tol_bl: 0.5
+    direction_tol_deg: 105.0     # SYNTHETIC tune seeds only, max whole-clip recall with false accepts <= 1% (after ); ASSUMPTION
+stage9:                          # Batch 4: rigid-body path only All values ASSUMPTION
+  k_sigma: 2.0                   # measured ranges = estimate +/- k sigma (fits are truncated at k sigma in the sweep)
+  surface: dry                   # uses surface.<name>.mu_range; restitution.sweep for e
+  e_identifiable_min: 0.05       # e range lower end below this -> pre-impact speeds from physics "not identifiable"
+  normal_sweep_deg: 30.0         # line-of-impact normal = centre line between the pre-contact ground points +/- this
+  n_samples: 4000                # seeded sweep samples (masses, e, normal, post velocities)
+  seed: 9
+  max_unphysical_share: 0.5      # share of samples whose post normal speeds do not separate; above -> not identifiable
+  momentum_chi2_max: 5.99        # chi2 (2 dof, 95%); an assignment is momentum-consistent if min over mass ratio <= this
+  mass_ratio_grid_n: 61
+  rest_window_s: 0.5             # slide end: the post track ends at rest if it moves < rest_disp_m over the last rest_window_s
+  rest_disp_m: 0.3
+  heading_min_speed_mps: 1.0     # impact angle only when both pre speeds' lower bounds exceed this
+  max_plausible_speed_lower_mps: 55.0   # ASSUMPTION: a speed range whose lower bound exceeds this -> "inconsistent: low trust", no number
+  estimated:                     # Stage 9 when the contact is not measured
+    enabled: true                # v6: explicit switch (the baseline config sets false)
+    side_min_s: 0.3              # pre from 0.3-1.5 s before the contact window, post 0.3-1.5 s after
+    side_max_s: 1.5
+    min_samples: 3               # fewer samples on a side -> 'insufficient input quality'
+  confidence:                    # categorical from the number of passing checks (not a probability); ASSUMPTION mapping
+    high_min_failed: 0           # high = no check failed or untestable
+    medium_max_failed: 1         # medium = one check failed or untestable; low = more
+synth:
+  seed: 42
+  n_collisions: 300
+  n_negatives: 300
+  test_seed: 4242                # held-out synthetic seed; direction tolerance is chosen on `seed` runs only
+  direction_fa_cap: 0.01         # tolerance = max recall (whole-clip mode, tune seeds) with false-accept rate <= cap
+  direction_tol_sweep: [15.0, 30.0, 45.0, 60.0, 75.0, 90.0, 105.0, 120.0, 135.0, 150.0, 165.0, 180.0]   # widened
+  px_per_m: 20.0                 # ASSUMPTION, top-down render scale
+  duration_s: 6.0
+  dt_choices_s: [0.08333333, 0.04166667]   # real clips: median 1/12 s with some 1/24 s intervals
+  dt_probs: [0.8, 0.2]
+  edge_noise_frac_h: 0.03        # ASSUMPTION, per-edge box noise as fraction of box height
+  persp_height_m: 2.5            # ASSUMPTION, box extended upwards (image -y) to mimic an oblique camera; makes side-by-side boxes overlap
+  car_length_m: [4.0, 5.0]
+  car_width_m: [1.7, 1.9]
+  car_mass_kg: [1000.0, 2200.0]
+  speed_mps: [6.0, 15.0]
+  restitution: [0.05, 0.5]
+  mu: [0.7, 0.9]
+  lane_offset_m: [3.0, 3.6]
+  contact_tau_s: [0.15, 0.4]     # duration of merged/missing boxes during contact
+  post_dropout_s: [0.3, 0.6]     # box loss after contact before re-acquisition (or a new ID)
+  p_continuous_track: 0.3        # share of collision bodies tracked continuously through contact (not eligible under )
+  p_id_swap: 0.2

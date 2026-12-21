@@ -1,0 +1,825 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Replay v8 (replay-0.2)",
+  "description": "replay-0.1 plus display additions: mode/banner (A1), measured colours (A2), context traffic (A3), display_class (A4), camera pose (A5), provenance. What the 3D/2D viewer reads. Render rule: solid = measured, translucent = estimated (extrapolated points, class-default sizes and colours, physics-derived ranges). additionalProperties is false at every level on purpose: no fault or liability field can be added silently. Scope: four-wheeled vehicles only; clips with a bicycle or motorcycle crash vehicle stop at the quality gate with 'unsupported vehicle type' and produce no replay.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "clip_id",
+    "time_range_s",
+    "scene",
+    "vehicles",
+    "contact_window",
+    "impact_time_range_s",
+    "flags",
+    "render_rule",
+    "disclaimer",
+    "mode",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "replay-0.2"
+    },
+    "clip_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time_range_s": {
+      "description": "Clip time span covered by the replay, real timestamps.",
+      "$ref": "#/$defs/range"
+    },
+    "scene": {
+      "$ref": "#/$defs/scene"
+    },
+    "vehicles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/vehicle"
+      }
+    },
+    "contact_window": {
+      "description": "Observed contact window from boxes: [t_cs, t_ce]. Points inside it are never interpolated.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "t_range_s",
+        "region"
+      ],
+      "properties": {
+        "t_range_s": {
+          "$ref": "#/$defs/range"
+        },
+        "region": {
+          "$ref": "#/$defs/region"
+        }
+      }
+    },
+    "impact_time_range_s": {
+      "description": "Reported impact time as a RANGE, never a point. Under decision 8.1 step 9 it equals the contact window; kept separate so a narrower physics-derived range can be shown later.",
+      "$ref": "#/$defs/range"
+    },
+    "flags": {
+      "description": "Global flags, e.g. 'identity ambiguous across contact', 'inconsistent: low trust', 'wide range', 'class uncertain'.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "render_rule": {
+      "const": "Solid = measured. Translucent = estimated."
+    },
+    "disclaimer": {
+      "const": "Estimates with ranges. No fault or liability determination."
+    },
+    "mode": {
+      "description": "measured: contact window observed (replay-0.1 path). estimated: Stage 9 ESTIMATED mode, contact not measured (A1).",
+      "enum": [
+        "measured",
+        "estimated"
+      ]
+    },
+    "banner": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "context_vehicles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/context_vehicle"
+      }
+    },
+    "camera": {
+      "description": "Pinhole camera of the calibration (A5): x_img ~ K (R [x_m, y_m, 0] + t). Derived from K_px and the ground homography of the same calibration file.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "image_wh",
+            "K_px",
+            "R",
+            "t",
+            "source"
+          ],
+          "properties": {
+            "image_wh": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "K_px": {
+              "type": "array"
+            },
+            "R": {
+              "type": "array"
+            },
+            "t": {
+              "type": "array"
+            },
+            "source": {
+              "type": "string"
+            },
+            "fit_residual": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "builder",
+        "run_sources",
+        "display_only"
+      ],
+      "properties": {
+        "builder": {
+          "type": "string"
+        },
+        "display_only": {
+          "const": true
+        },
+        "run_sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "base_replay": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "range": {
+      "description": "[low, high]. low <= high is checked in tests, not by JSON Schema.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "xy": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "road_xy_m",
+        "radius_m"
+      ],
+      "properties": {
+        "road_xy_m": {
+          "$ref": "#/$defs/xy"
+        },
+        "radius_m": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "estimate": {
+      "description": "A range with its status. range is null unless status is 'estimated'.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "range",
+        "status"
+      ],
+      "properties": {
+        "range": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/range"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "estimated",
+            "insufficient input quality",
+            "not identifiable"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "estimated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "range": {
+            "$ref": "#/$defs/range"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "range": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "scene_param": {
+      "description": "One scene.yaml measurement. source says where the value came from (e.g. 'counted lane markings in frame 12', 'standard lane width, ASSUMPTION'). kind 'assumption' renders translucent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "source",
+        "kind"
+      ],
+      "properties": {
+        "value": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "measured",
+            "assumption"
+          ]
+        }
+      }
+    },
+    "scene": {
+      "description": "Scene: AUTOMATIC by default - the ground plane from Stage 1d-auto and the road surface = median background frame warped onto that plane (ground_texture). A road template from config/clips/<clip_id>.scene.yaml is only a fallback, so template is optional. Road-plane metres, same frame as the calibration homography. No map data.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "ground_plane",
+        "ground_texture"
+      ],
+      "properties": {
+        "template": {
+          "enum": [
+            "straight_n_lane",
+            "t_junction",
+            "four_way"
+          ]
+        },
+        "scene_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/scene_param"
+          }
+        },
+        "ground_texture": {
+          "description": "Median background frame warped onto the ground plane (top-down, metres). null when not built.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "path",
+                "extent_xy_m",
+                "m_per_px"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "median_background"
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "extent_xy_m": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "m_per_px": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "auto_ground_plane",
+            "template"
+          ]
+        },
+        "ground_plane": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "calibration_file",
+            "method",
+            "scale_range"
+          ],
+          "properties": {
+            "calibration_file": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scale_range": {
+              "$ref": "#/$defs/range"
+            },
+            "flags": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "template"
+              }
+            },
+            "required": [
+              "source"
+            ]
+          },
+          "then": {
+            "required": [
+              "template"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "template": {
+                "const": "straight_n_lane"
+              }
+            },
+            "required": [
+              "template"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "required": [
+                  "lane_count",
+                  "lane_width_m",
+                  "road_length_m",
+                  "road_heading_deg",
+                  "origin_xy_m"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "template": {
+                "const": "t_junction"
+              }
+            },
+            "required": [
+              "template"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "required": [
+                  "main_lane_count",
+                  "main_lane_width_m",
+                  "main_heading_deg",
+                  "branch_lane_count",
+                  "branch_lane_width_m",
+                  "branch_angle_deg",
+                  "branch_side",
+                  "junction_center_xy_m"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "template": {
+                "const": "four_way"
+              }
+            },
+            "required": [
+              "template"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "required": [
+                  "lane_count_a",
+                  "lane_width_a_m",
+                  "heading_a_deg",
+                  "lane_count_b",
+                  "lane_width_b_m",
+                  "crossing_angle_deg",
+                  "junction_center_xy_m"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "dependentRequired": {
+        "template": [
+          "scene_file",
+          "parameters"
+        ]
+      }
+    },
+    "point": {
+      "description": "Trajectory point in road-plane metres at a real timestamp. source 'measured' = from a clean frame (solid); 'extrapolated' = fit extended into the guard/contact window or beyond the last clean frame (translucent).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "t",
+        "x_m",
+        "y_m",
+        "var_pos_m2",
+        "heading_deg",
+        "var_heading_deg2",
+        "source"
+      ],
+      "properties": {
+        "t": {
+          "type": "number"
+        },
+        "x_m": {
+          "type": "number"
+        },
+        "y_m": {
+          "type": "number"
+        },
+        "var_pos_m2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "heading_deg": {
+          "type": "number"
+        },
+        "var_heading_deg2": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source": {
+          "enum": [
+            "measured",
+            "extrapolated"
+          ]
+        }
+      }
+    },
+    "vehicle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "class",
+        "class_share",
+        "size",
+        "colour",
+        "points",
+        "mass_range_kg",
+        "pre_impact_speed_mps",
+        "post_impact_speed_mps",
+        "flags"
+      ],
+      "properties": {
+        "id": {
+          "description": "Pre-contact track ID, or a post-contact body label (S1, S2) when identity is ambiguous across contact.",
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "class": {
+          "description": "Dominant class. Four-wheeled scope only.",
+          "enum": [
+            "car",
+            "truck",
+            "bus"
+          ]
+        },
+        "class_share": {
+          "description": "Conf-weighted class shares over clean frames. May include two-wheeler classes as minor shares.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "car",
+              "truck",
+              "bus",
+              "motorcycle",
+              "bicycle"
+            ]
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "length_m",
+            "width_m",
+            "height_m",
+            "source"
+          ],
+          "properties": {
+            "length_m": {
+              "$ref": "#/$defs/range"
+            },
+            "width_m": {
+              "$ref": "#/$defs/range"
+            },
+            "height_m": {
+              "$ref": "#/$defs/range"
+            },
+            "source": {
+              "enum": [
+                "measured_footprint",
+                "class_default"
+              ]
+            }
+          }
+        },
+        "colour": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rgb_hex",
+            "source"
+          ],
+          "properties": {
+            "rgb_hex": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "source": {
+              "enum": [
+                "measured_crop",
+                "class_default"
+              ]
+            }
+          }
+        },
+        "points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "mass_range_kg": {
+          "$ref": "#/$defs/range"
+        },
+        "pre_impact_speed_mps": {
+          "$ref": "#/$defs/estimate"
+        },
+        "post_impact_speed_mps": {
+          "$ref": "#/$defs/estimate"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "display_class": {
+          "description": "Majority class over all detections of the track (A4); sets the rendered body and size. 'class' stays the Stage 9 class used for the physics.",
+          "enum": [
+            "car",
+            "truck",
+            "bus"
+          ]
+        },
+        "role": {
+          "const": "pair"
+        },
+        "display_dims_m": {
+          "description": "Rendered body size (A4): class display size x display_scale, the per-track factor that makes the body's projection through the calibration camera match the video boxes. Display only.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "L",
+            "W",
+            "H"
+          ],
+          "properties": {
+            "L": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "W": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "H": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "display_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "context_vehicle": {
+      "description": "Another tracked vehicle (A3), display only: drawn translucent; never part of the physics.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "display_class",
+        "colour",
+        "points"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "display_class": {
+          "enum": [
+            "car",
+            "truck",
+            "bus"
+          ]
+        },
+        "display_dims_m": {
+          "description": "Rendered body size (A4): class display size x display_scale, the per-track factor that makes the body's projection through the calibration camera match the video boxes. Display only.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "L",
+            "W",
+            "H"
+          ],
+          "properties": {
+            "L": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "W": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "H": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "display_scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "colour": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rgb_hex",
+            "source"
+          ],
+          "properties": {
+            "rgb_hex": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "source": {
+              "enum": [
+                "measured_crop",
+                "class_default"
+              ]
+            }
+          }
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "t",
+              "x_m",
+              "y_m"
+            ],
+            "properties": {
+              "t": {
+                "type": "number"
+              },
+              "x_m": {
+                "type": "number"
+              },
+              "y_m": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

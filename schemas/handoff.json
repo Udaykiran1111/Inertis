@@ -1,0 +1,173 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Handoff",
+  "description": "Output consumed by the web replay. additionalProperties is false on purpose: no fault or liability field can be added silently.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clip_id",
+    "vehicles",
+    "closing_speed_range_mps",
+    "impact_angle_range_deg",
+    "impact",
+    "flags",
+    "disclaimer"
+  ],
+  "properties": {
+    "clip_id": {
+      "type": "string"
+    },
+    "vehicles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "stage9_path",
+          "corrected_points",
+          "pre_impact_speed_range_mps",
+          "post_impact_speed_range_mps"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "car",
+              "truck",
+              "bus",
+              "motorcycle",
+              "bicycle",
+              "person",
+              "auto_rickshaw",
+              "other"
+            ]
+          },
+          "stage9_path": {
+            "type": "string",
+            "enum": [
+              "rigid_body",
+              "separation_slide"
+            ]
+          },
+          "corrected_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "t",
+                "x_m",
+                "y_m"
+              ],
+              "properties": {
+                "t": {
+                  "type": "number"
+                },
+                "x_m": {
+                  "type": "number"
+                },
+                "y_m": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "pre_impact_speed_range_mps": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "post_impact_speed_range_mps": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "closing_speed_range_mps": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "impact_angle_range_deg": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "impact": {
+      "type": "object",
+      "required": [
+        "t_range_s",
+        "region"
+      ],
+      "properties": {
+        "t_range_s": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "region": {
+          "type": "object",
+          "required": [
+            "road_xy_m",
+            "radius_m"
+          ],
+          "properties": {
+            "road_xy_m": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "radius_m": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "disclaimer": {
+      "const": "Estimates with ranges. No fault or liability determination."
+    }
+  }
+}

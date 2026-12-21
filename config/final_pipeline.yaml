@@ -1,0 +1,16 @@
+# Overrides of config/pipeline.yaml and config/physics.yaml used for every upload (the final pipeline).
+stage8_version: v3
+pipeline_overrides:
+  detector:
+    rescue:
+      enabled: false
+physics_overrides:
+  stage8:
+    merge_vanish:
+      enabled: false
+    temporal_prior:
+      enabled: false
+      weight: 0.0
+  stage9:
+    estimated:
+      enabled: true

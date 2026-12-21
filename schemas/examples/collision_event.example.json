@@ -1,0 +1,86 @@
+{
+  "clip_id": "example_clip_not_real_data",
+  "pair": [
+    1,
+    2
+  ],
+  "t_range_s": [
+    0.8,
+    1.0
+  ],
+  "location": {
+    "road_xy_m": [
+      5.0,
+      0.0
+    ],
+    "region_radius_m": 1.5,
+    "pixel_xy": [
+      960.0,
+      540.0
+    ]
+  },
+  "z_scores": {
+    "1": 5.2,
+    "2": 4.8
+  },
+  "ceiling_test": null,
+  "tiebreak_score": null,
+  "confidence": "medium",
+  "evidence": "collision detected",
+  "checks": {
+    "persistent_significant_change": true,
+    "direction": true,
+    "momentum": true,
+    "step_inside_window": true,
+    "two_sided_change": true,
+    "identity_resolved": false,
+    "ceiling_test": null
+  },
+  "null_reasons": {
+    "ceiling_test": "friction-ceiling test not computed by the contact-window Stage 8 (example)",
+    "tiebreak_score": "not computed (example)"
+  },
+  "flags": [
+    "identity ambiguous across contact"
+  ],
+  "top_events": [
+    {
+      "rank": 1,
+      "pair": [
+        1,
+        2
+      ],
+      "evidence": "collision detected",
+      "ranker_score": 0.995,
+      "t_range_s": [
+        0.8,
+        1.0
+      ],
+      "pixel_xy": [
+        960.0,
+        540.0
+      ],
+      "physical_contact": true,
+      "motion_change_bl_s": 2.4
+    },
+    {
+      "rank": 2,
+      "pair": [
+        2,
+        3
+      ],
+      "evidence": "possible collision (low confidence)",
+      "ranker_score": 0.987,
+      "t_range_s": [
+        1.6,
+        1.9
+      ],
+      "pixel_xy": [
+        1210.0,
+        560.0
+      ],
+      "physical_contact": false,
+      "motion_change_bl_s": 0.9
+    }
+  ]
+}

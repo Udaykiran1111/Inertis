@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CollisionEvent",
+  "description": "Stage 8 output, written only in metric mode (calibration available). ceiling_test and tiebreak_score are nullable with a reason in null_reasons; confidence is categorical (from the number of passing checks), never a probability. additionalProperties false: no fault or liability field can be added. Schema change RATIFIED by the operator: optional top_events and the evidence value 'possible collision (low confidence)' (Stage 8 v3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clip_id",
+    "pair",
+    "t_range_s",
+    "location",
+    "z_scores",
+    "ceiling_test",
+    "tiebreak_score",
+    "confidence",
+    "evidence",
+    "checks",
+    "null_reasons",
+    "flags"
+  ],
+  "properties": {
+    "clip_id": {"type": "string"},
+    "pair": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+    "t_range_s": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["road_xy_m", "region_radius_m", "pixel_xy"],
+      "properties": {
+        "road_xy_m": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "region_radius_m": {"type": "number", "minimum": 0},
+        "pixel_xy": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+      }
+    },
+    "z_scores": {"type": "object", "additionalProperties": {"type": "number"}},
+    "ceiling_test": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["a_total_lower_bound", "limit"],
+          "properties": {"a_total_lower_bound": {"type": "number"}, "limit": {"type": "number"}}
+        }
+      ]
+    },
+    "tiebreak_score": {"type": ["number", "null"]},
+    "confidence": {"enum": ["high", "medium", "low"]},
+    "evidence": {"enum": ["collision detected", "possible collision (one-sided evidence)", "possible collision (low confidence)"]},
+    "checks": {
+      "description": "Each check: true (passed), false (failed) or null (not testable). Confidence counts failed + untestable.",
+      "type": "object",
+      "additionalProperties": {"type": ["boolean", "null"]}
+    },
+    "null_reasons": {
+      "description": "Reason for every null field among ceiling_test and tiebreak_score.",
+      "type": "object",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "flags": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "top_events": {
+      "description": "Stage 8 v3 (optional, additive): up to 3 competing events, rank 1 = the primary event above. Objective kinematic facts only.",
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "pair", "evidence", "ranker_score", "t_range_s", "pixel_xy", "physical_contact", "motion_change_bl_s"],
+        "properties": {
+          "rank": {"type": "integer", "minimum": 1},
+          "pair": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+          "evidence": {"enum": ["collision detected", "possible collision (one-sided evidence)", "possible collision (low confidence)"]},
+          "ranker_score": {"type": "number"},
+          "t_range_s": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+          "pixel_xy": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+          "physical_contact": {"type": "boolean"},
+          "motion_change_bl_s": {"type": "number"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"ceiling_test": {"type": "null"}}},
+     "then": {"properties": {"null_reasons": {"required": ["ceiling_test"]}}}},
+    {"if": {"properties": {"tiebreak_score": {"type": "null"}}},
+     "then": {"properties": {"null_reasons": {"required": ["tiebreak_score"]}}}}
+  ]
+}

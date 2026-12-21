@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inertis"
+version = "13.0.0"
+description = "3D crash reconstruction from one CCTV video. Research prototype."
+requires-python = ">=3.13,<3.14"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"inertis.report" = ["templates/*.j2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", ".", "tests", "tests/app", "tests/stage8", "tests/physics"]
+markers = ["slow: needs model weights and network; skipped by default"]
+addopts = "-m 'not slow'"
