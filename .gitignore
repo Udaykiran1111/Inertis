@@ -50,3 +50,6 @@ Thumbs.db
 *.tif
 *.tiff
 *.pdf
+# The README demo media are the only exception.
+!/docs/media/*.gif
+!/docs/media/*.png

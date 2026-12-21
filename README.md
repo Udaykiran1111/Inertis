@@ -1,34 +1,76 @@
 # Inertis
 
-Inertis takes one video of a road crash (CCTV, dashcam or phone) and rebuilds it as a 3D replay. It tracks the vehicles, estimates the road geometry, finds the likely moment of contact, and gives speeds and impact values as ranges. It runs on your own computer, in your browser, and sends nothing to the internet while it processes a video.
+**Turns one CCTV video of a road crash into a 3D replay, with speeds and impact time given as ranges.**
 
-It is a research prototype.
+![Inertis demo: a CCTV video on the left, the 3D crash replay on the right](docs/media/inertis_demo.gif)
+
+Demo video (90 s): https://drive.google.com/file/d/10blwcLYITaQr5XoPrxUW3WkBbjKzGTXW/view?usp=sharing
+
+![The Inertis app: 3D replay beside the original video, with estimated speeds for each vehicle](docs/media/inertis_app.png)
+
+The crash in the demo is simulated and was made by the team. The speeds shown are estimates.
+
+## What it does
+
+- Takes one `.mp4` video of up to 60 seconds from a fixed camera.
+- Finds and tracks the vehicles, works out the road geometry, and finds the likely moment and place of contact.
+- Estimates speeds before and after the impact. Every estimate is a range, not a single number.
+- Shows a 3D replay in the browser, beside the original video, and writes a PDF report.
+- Runs on your own computer and sends nothing to the internet while it processes a video.
 
 ## What it does not do
 
 - It does not assign fault, blame or liability.
-- It is not validated for use in court or in insurance decisions. Treat every result as a starting point for checking, not a finding.
-- It supports four-wheeled vehicles only (car, truck, bus). A crash with a two-wheeler is returned as unsupported.
+- It is a research prototype. It is not validated for use in court or in insurance decisions.
+- It supports four-wheeled vehicles only (car, truck, bus).
 - It does not always work. When the video is too poor, it says so instead of giving a number.
 
-## What is not in this repository
+## Architecture
 
-- **Detector weights and ranker file.** These two files come from the team and are not included. The app starts without them, but it cannot process a video.
-- **Data.** No video, image or dataset is included. In particular, no ACCIDENT data is included.
+A video goes through six stages. The result is a 3D replay and a report.
 
-## What you need
+```mermaid
+flowchart LR
+    V([CCTV video]) --> A[Stage 1: Check<br/>video quality]
+    A --> B[Stage 2: Track<br/>vehicles]
+    B --> C[Stage 3: Calibrate<br/>camera and road]
+    C --> D[Stage 4: Map<br/>paths in metres]
+    D --> E[Stage 5: Detect<br/>collision]
+    E --> F[Stage 6: Estimate<br/>speeds]
+    F --> R([3D replay and report])
+```
 
-- Windows 10 or 11 (tested on Windows 11)
-- Python 3.13, 64-bit
-- Git (some packages are installed from GitHub)
-- Google Chrome or Microsoft Edge (draws the 3D pictures and the PDF report)
-- About 5 GB of free disk space, and 8 GB of memory or more
+| Folder | What it holds |
+| --- | --- |
+| `src/inertis/io/` | Video reading and quality checks (stage 1) |
+| `src/inertis/detect/` | Vehicle detector and tracking (stage 2) |
+| `src/inertis/geometry/` | Automatic camera and road calibration (stage 3) |
+| `src/inertis/traj/` | Vehicle paths in metres (stage 4) |
+| `src/inertis/stage8/` | Collision detection (stage 5) |
+| `src/inertis/stage9/` | Impact physics and speed estimates (stage 6) |
+| `src/inertis/replay/`, `report/`, `display/` | 3D replay data, PDF report and viewer settings |
+| `src/inertis_research/` | Optional code: simulator, ranker training, classical baseline, evaluation, speed validation |
+| `app/` | Local web server, job runner, pages and 3D viewer |
+| `config/` | All settings. Values marked ASSUMPTION are not measured |
+| `schemas/` | Format of the files passed between stages |
+| `scripts/` | Model download and commit check setup |
+| `tests/` | Unit tests |
 
-No graphics card is needed. Everything runs on the CPU.
+The code uses the team's own stage numbers, so `stage8` is collision detection and `stage9` is impact physics.
 
 ## Install
 
-Open PowerShell in the project folder and run these one at a time:
+You need:
+
+- Windows 10 or 11 (tested on Windows 11)
+- Python 3.13, 64-bit
+- Git
+- Google Chrome or Microsoft Edge, for the 3D pictures and the PDF report
+- About 5 GB of free disk space and at least 8 GB of memory
+
+No graphics card is needed. Everything runs on the CPU.
+
+**1. Install the packages.** Open PowerShell in the project folder and run these one at a time:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -36,19 +78,13 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Check that it works. The tests need no data and no weights:
-
-```powershell
-.venv\Scripts\python.exe -m pytest
-```
-
-Download the public MoGe-2 depth model once (about 1.3 GB). The app blocks network access while it processes a video, so this must be done before the first run:
+**2. Download the public MoGe-2 depth model** (about 1.3 GB, once only):
 
 ```powershell
 .venv\Scripts\python.exe scripts\download_models.py
 ```
 
-Ask the team for the two private files and put them exactly here:
+**3. Add the two team files.** The detector weights and the ranker file are not in this repository. Ask the team for them and put them here:
 
 ```text
 models\yolo26m_detrac\best.pt
@@ -61,41 +97,30 @@ models\stage8_ranker_v2.json
 .venv\Scripts\python.exe -m uvicorn app.server:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 in your browser, choose **New case**, and add an `.mp4` file of up to 60 seconds from a fixed camera. To stop the app, press Ctrl+C in PowerShell.
+Open http://127.0.0.1:8000, choose **New case** and add your video. To stop the app, press Ctrl+C in PowerShell.
 
-Close other programs first. The detector runs in PyTorch and takes seconds per frame on a laptop CPU, so even a short clip can take many minutes. This is slower than the ONNX mode used for the timing in the paper.
+The app starts without the model files, but it cannot process a video until they are in place. It tells you which one is missing.
 
-If a model file is missing, the app tells you which one when you start a case.
-
-## Result labels
+Close other programs first. The detector can take seconds per frame on a laptop CPU, so even a short clip can take several minutes.
 
 Each case gets one of three labels: no quality flags, flagged, or not reconstructed. No 3D replay or speed is shown for a case that was not reconstructed.
 
-## Before you commit
-
-Turn on the commit check once in your copy. It refuses videos, images, weights, archives, files over 10 MB and text that looks like a key:
+## Tests
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install_hooks.ps1
+.venv\Scripts\python.exe -m pytest
 ```
 
-Never commit videos, weights or labels.
+The tests need no data and no model files.
 
-## Folders
+## Results
 
-| Folder | What is in it |
-| --- | --- |
-| `app/` | Local web server, job runner, pages and 3D viewer |
-| `src/inertis/` | The pipeline: detection, tracking, calibration, contact detection, physics, replay, report |
-| `src/inertis_research/` | Optional code: simulator, ranker training, classical baseline, evaluation, speed validation |
-| `config/` | All settings. Values marked ASSUMPTION are not measured |
-| `schemas/` | Format of the files passed between steps |
-| `scripts/` | Model download and commit check setup |
-| `tests/` | Unit tests |
+- **Finding the crash is still hard.** On 115 real two-vehicle crash videos kept aside for one final test, Inertis got the event, the time and the place all right in 21 (18%). In a separate group of night or rain videos it was 3 of 29. In the first group it also reported a two-vehicle collision in 9 of 29 single-vehicle crashes (31%).
+- **Speed is closer on ordinary traffic.** On two public datasets with measured speeds, the median error was about 5 km/h (229 vehicles) and 12 km/h (35 vehicles). The true speed was inside the given range for 62% and 97% of them. The second set has much wider ranges.
 
-Some comments name a numbered "decision" or "stage". These refer to the team's design notes, which are not included.
+Treat every result as a starting point for checking, not a finding.
 
-The app does not use the optional code. To run it, first install the project with `.venv\Scripts\python.exe -m pip install --no-deps -e .`, then point the files in `config\research\` at your own labelled data.
+No ACCIDENT data is included in this repository, and no other dataset either.
 
 ## Team
 
@@ -110,6 +135,14 @@ The app does not use the optional code. To run it, first install the project wit
 
 Mentor: Dr. Harpreet Kaur
 
-## Third-party parts
+## Contributing
 
-The vehicle models, the Inter font and three.js keep their own licences, stored next to them in `app/static/`.
+[OWNERSHIP.md](OWNERSHIP.md) lists who looks after each file. Turn on the commit check once in your copy:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\install_hooks.ps1
+```
+
+It refuses videos, weights, archives, files over 10 MB and text that looks like a key. The only pictures it accepts are the logos and the demo media in `docs/media/`.
+
+The vehicle models, fonts and three.js keep their own licences, stored next to them in `app/static/`.
