@@ -1,0 +1,53 @@
+# 3D viewer models, scene context and case overview. Display only: nothing here changes a speed, a time, a contact point or a path.
+software_version: "Inertis 13.0.0"
+
+fleet:                             # part A: representative class models
+  manifest: app/static/models/fleet/manifest.json
+  label: "Representative class models (not the actual make or model)"
+  # Nominal sizes (ASSUMPTION: typical passenger-car / light-truck sizes, used only to choose a body shape). The body is
+  # always drawn at the replay's own measured display size, never at the nominal size.
+  nominal_m:
+    hatchback: {L: 3.90, W: 1.70}
+    sedan:     {L: 4.55, W: 1.82}
+    suv:       {L: 4.75, W: 1.92}
+    estate:    {L: 5.00, W: 1.95}
+    van:       {L: 5.40, W: 2.05}
+    pickup:    {L: 5.40, W: 1.95}
+    truck:     {L: 7.50, W: 2.45}
+    bus:       {L: 11.00, W: 2.50}
+  class_candidates:                # the detector class always limits the choice: a car never becomes a truck or a bus
+    car: [hatchback, sedan, suv, estate]
+    van: [van]
+    truck: [pickup, truck]
+    bus: [bus]
+  class_default: {car: sedan, van: van, truck: truck, bus: bus}     # used when the measured size is missing or not reliable
+  neutral_grey: "#9a9a9a"          # body colour when the video gave none (same value as the viewer)
+
+scene_context:                     # part B: estimated background from the cached MoGe-2 geometry
+  label: "Scene context (estimated, not measured)"
+  default_on: false                # the user switches it on
+  moge_cache: "data/cache/{clip_id}_moge2.npz"      # read only; never runs MoGe-2
+  background_frames: 60            # median background frames, same as the calibration (texture only)
+  grid_cells_across: 240
+  min_piece_triangles: 250        # smaller loose pieces of background are dropped
+  ground_m_per_px: 0.06
+  ground_mask_open_px: 9           # removes specks from the ground mask
+  ground_mask_grow_px: 13          # grown under the mesh edge, so no gap shows between ground and background
+  ground_mask_blur_px: 4.0
+  max_range_m: 60.0                # horizontal distance from the contact point (or the path centre)
+  fade_m: 12.0                     # alpha fade at the outer edge of the range
+  max_height_m: 14.0
+  ground_band_m: 0.45              # |height| below this counts as ground (drawn on the measured road plane)
+  max_edge_ratio: 1.10             # neighbouring depths further apart than this are not joined
+  min_points: 400                  # fewer usable grid points: no scene context
+  jpeg_quality: 88
+  orbit_azimuth_deg: 25.0          # free camera stays within this angle of the CCTV direction while the context is on
+  orbit_polar_deg: [35.0, 84.0]
+  hide_mesh_beyond_deg: 35.0       # other cameras: the background mesh is hidden outside this angle
+
+overview:                          # part C: descriptive summary of finished cases
+  title: "Case overview"
+  statement: "Not a risk model, no fault assigned."
+  small_sample: "Small sample: {n} case(s) from {videos} different video(s), processed on this computer. The figures describe these cases only and must not be used as rates, trends or predictions."
+  excluded_note: "{n} finished case(s) are left out of this page because their video file is missing or unreadable."
+  export_name: "inertis_case_overview_{date}.html"

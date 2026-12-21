@@ -1,0 +1,6 @@
+# Display review threshold
+# 55 m/s (~198 km/h) is an urban-CCTV REVIEW threshold, NOT a physical limit. Display only: measured and estimated
+# pre-impact, post-impact and closing speed ranges whose upper bound exceeds it are shown as
+# "IMPLAUSIBLE (FLAGGED: > 55 m/s review threshold)"; raw values stay unchanged in every JSON file.
+# Kept in its own file apart from the pipeline settings (config/physics.yaml, config/pipeline.yaml).
+speed_plausibility_max_mps: 55.0

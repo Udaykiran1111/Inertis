@@ -1,0 +1,55 @@
+# Inertis local app. DISPLAY RULES ONLY: nothing here feeds Stage 1-9, any score or the benchmark.
+# The quality labels are display rules. They are NOT validated.
+# All thresholds below are ASSUMPTION (display choices), not measurements.
+
+triage:
+  # speed_plausibility_max_mps: read from config/display.yaml (single source)
+  min_blur_laplacian_var: 50.0          # same value as config/pipeline.yaml quality_gate.min_blur_laplacian_var
+  fatal_gap_s: 0.5                      # frame gap that is fatal when no evaluable pair exists
+  collision_status: "collision detected"
+  event_statuses: ["collision detected", "possible collision", "possible collision (low confidence)"]
+  v7_tier3_verdicts: ["single_vehicle_event", "inconclusive"]
+  speed_check_quantities: ["pre", "post", "closing", "physics_pre", "physics_closing"]
+  # substring -> reason code (matched case-insensitively against Stage 8 / Stage 9 / calibration / gate flags)
+  flag_patterns:
+    scale_disagreement: ["scale disagreement"]
+    inconsistent_low_trust: ["inconsistent: low trust"]
+    identity_ambiguous: ["identity ambiguous"]
+    camera_motion_fail: ["camera_motion_fail", "camera motion", "scene cut"]
+  labels:
+    1: "NO QUALITY FLAGS"
+    2: "FLAGGED"
+    3: "NOT RECONSTRUCTED"
+  footer: "Automatic estimate. Not validated for legal use. Does not assign fault."
+  note: "Quality labels are display rules, written after evaluation results had been seen. They are not validated."
+
+continuity:
+  half_window_s: 1.5
+  bin_s: 0.5
+  contact_distance_px_frac: 0.0        # boxes overlapping (IoU > contact_iou) count as contact / merged
+  contact_iou: 0.05
+  closing_min_rate_px_s: 5.0           # centre distance shrinking faster than this (px/s) = CLOSING
+  stopped_max_px_s: 3.0                # centre speed below this (px/s) = STOPPED
+  id_switch_max_jump_frac: 0.25        # a new id starting within this fraction of the frame diagonal of a vanished pair id
+  frame_gap_s: 0.5                     # a gap in frame timestamps above this inside a bin = FRAME GAP
+
+preflight:
+  max_duration_s: 60.0
+  blur_sample_frames: 20
+  motion_sample_pairs: 12
+  motion_max_median_shift_px: 2.0      # median global shift above this between sampled frame pairs = moving camera
+  scene_cut_hist_corr_min: 0.5         # grey-histogram correlation below this between consecutive samples = scene cut
+  camera_motion_fail_share: 0.5        # share of sampled pairs that are moving -> camera_motion_fail
+
+server:
+  host: "127.0.0.1"
+  port: 8000
+  upload_dir: "app/cache/uploads"
+  max_upload_mb: 500
+
+upload_detector:                        # pytorch = models/yolo26m_detrac/best.pt. A faster runtime of the same weights (onnx, openvino) is
+  backend: pytorch                      # used only if you add gate_file, a comparison report that approves it, and the export.
+  gate_file: models/detector_backend.json
+  weights:
+    openvino: models/yolo26m_detrac/best_openvino_model
+    onnx: models/yolo26m_detrac/best.onnx
