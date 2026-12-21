@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inertis: cases</title>
+<!-- Every asset is local (app/static). No CDN, no external fonts, no external API. -->
+<link rel="icon" type="image/svg+xml" href="/static/brand/favicon.svg">
+<link rel="stylesheet" href="/static/app/app.css">
+<link rel="stylesheet" href="/static/app/fleet.css">
+<script type="importmap">{ "imports": { "three": "/static/vendor/three/build/three.module.js", "three/addons/": "/static/vendor/three/examples/jsm/" } }</script>
+</head>
+<body>
+<header class="nav"><div class="in">
+  <a class="logo" href="/" aria-label="Inertis home"><img src="/static/brand/inertis-wordmark-white.svg" alt="INERTIS"></a>
+  <nav aria-label="App">
+    <a href="#/" data-nav="new">New case</a>
+    <a href="#/cases" data-nav="cases">Cases</a>
+    <a href="/overview">Overview</a>
+    <a href="#/about" data-nav="about">About</a>
+  </nav>
+  <div class="spacer"></div>
+  <span class="ver" id="ver"></span>
+  <a class="pill solid" href="#/">Start a case</a>
+</div></header>
+<main id="main"></main>
+<footer><div class="in">
+  <img src="/static/brand/inertis-wordmark-white.svg" alt="INERTIS">
+  <span class="offline">Runs offline on this computer</span>
+  <span id="footnote">Research prototype. No fault or liability is assigned. Not validated for legal use.</span>
+</div></footer>
+<script type="module" src="/static/app/app.js"></script>
+</body>
+</html>

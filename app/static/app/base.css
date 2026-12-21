@@ -1,0 +1,40 @@
+/* Inertis design tokens and local fonts. System stack first, then the bundled Inter (SIL OFL 1.1,
+   app/static/fonts/LICENSE-Inter-OFL.txt). Every asset is local. */
+@font-face { font-family: 'Inter'; font-weight: 300; font-style: normal; font-display: swap; src: url('/static/fonts/inter-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('/static/fonts/inter-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url('/static/fonts/inter-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; font-display: swap; src: url('/static/fonts/inter-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/inter-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 800; font-style: normal; font-display: swap; src: url('/static/fonts/inter-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-style: normal; font-display: swap; src: url('/static/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+:root {
+  --bg: #121214; --s1: #1B1B1F; --s2: #24242A; --s3: #2E2E35; --line: #2E2E35;
+  --accent: #FF6A00; --accent-hi: #FF8A33; --accent-ink: #121214;
+  --text: #F5F3EF; --muted: #9A9AA2; --faint: #6B6B73;
+  --t1: #2FA35A; --t2: #E0A100; --t3: #E5484D;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r-card: 28px; --r-ctl: 999px; --r-sm: 14px;
+  /* type scale */
+  --fs-display: clamp(44px, 6.2vw, 72px); --fs-section: clamp(32px, 3.6vw, 46px); --fs-lead: clamp(20px, 1.9vw, 28px);
+  --fs-body: 18px; --fs-small: 15px; --fs-label: 13px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--fs-body); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.label-caps { font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 24px; border-radius: var(--r-ctl);
+  font: 600 16px/1 var(--font); text-decoration: none; cursor: pointer; border: 1.5px solid var(--accent); color: var(--text); background: transparent;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease; }
+.pill:hover { border-color: var(--accent-hi); color: var(--accent-hi); }
+.pill.solid { background: var(--accent); color: var(--accent-ink); }
+.pill.solid:hover { background: var(--accent-hi); color: var(--accent-ink); }
+.pill.grey { border-color: var(--s3); background: var(--s2); }
+.pill.grey:hover { border-color: var(--muted); color: var(--text); }
+.offline-badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--s3); border-radius: var(--r-ctl); padding: 6px 14px;
+  font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.06em; color: var(--text); }
+.offline-badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--t1); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

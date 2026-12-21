@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ case.case_name }}: collision reconstruction report</title>
+<style>
+{{ font_css }}
+:root { --ink:#121214; --muted:#5B5B63; --line:#E4E1DA; --soft:#F7F5F1; --accent:#FF6A00; --accent-ink:#B84A00; --dark:#121214; --dark2:#1B1B1F; --paper:#F5F3EF; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Arial, sans-serif; color: var(--ink); margin: 0; font-size: 10.5pt; line-height: 1.55; background: #fff; }
+.page { max-width: 820px; margin: 0 auto; padding: 36px 44px; }
+@page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+@page :first { margin: 0; }
+@media print { .page { padding: 0; max-width: none; } .break { break-before: page; } .nobreak { break-inside: avoid; } }
+h1 { font-size: 30pt; font-weight: 800; margin: 0 0 10px; letter-spacing: -0.02em; line-height: 1.1; }
+h2 { font-size: 15pt; font-weight: 700; margin: 26px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--accent); letter-spacing: -0.01em; }
+h3 { font-size: 11pt; font-weight: 700; margin: 18px 0 6px; }
+.label { font-size: 8pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-ink); }
+p { margin: 6px 0; }
+.muted { color: var(--muted); }
+.mono { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 8.5pt; word-break: break-all; }
+.cover { background: var(--dark); color: var(--paper); min-height: 296mm; padding: 22mm 18mm 16mm; display: flex; flex-direction: column; margin: -36px -44px 0; }
+@media print { .cover { margin: 0; } }
+.cover .logo { width: 62mm; height: auto; display: block; }
+.cover .rule { height: 3px; width: 34mm; background: var(--accent); margin: 14mm 0 8mm; border-radius: 2px; }
+.cover .label { color: var(--accent); }
+.cover h1 { color: #fff; margin-top: 4px; }
+.cover table { margin-top: 12mm; }
+.cover td { border-bottom: 1px solid #2E2E35; color: var(--paper); }
+.cover .kv td:first-child { color: #9A9AA2; }
+.cover .foot { margin-top: auto; border-top: 1px solid #2E2E35; padding-top: 10px; font-size: 9pt; color: #9A9AA2; }
+.cover .foot b { color: var(--paper); }
+.runhead { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 6px; }
+.runhead img { height: 12px; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { font-weight: 700; background: var(--soft); font-size: 8.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); }
+.kv td:first-child { width: 34%; color: var(--muted); }
+.badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: 8.5pt; letter-spacing: 0.08em; color: #fff; }
+.tier-box { border: 1px solid var(--line); border-left: 6px solid; border-radius: 14px; padding: 12px 16px; margin: 12px 0; background: var(--soft); }
+.fact { display: grid; grid-template-columns: 34% 1fr; gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.fact .k { color: var(--muted); font-weight: 600; }
+.chip { display: inline-block; width: 11px; height: 11px; border-radius: 999px; margin-right: 6px; vertical-align: -1px; }
+.est { display: inline-block; font-size: 7pt; font-weight: 700; color: var(--accent-ink); background: #FFF1E6; border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin-left: 6px; letter-spacing: 0.08em; }
+.thumb { width: 64px; height: auto; border-radius: 8px; border: 1px solid var(--line); vertical-align: middle; margin-right: 8px; }
+figure { margin: 12px 0 18px; }
+figure img { width: 100%; border: 1px solid var(--line); border-radius: 14px; }
+figcaption { font-size: 9pt; color: var(--muted); margin-top: 6px; }
+.disclaimer { border: 1.5px solid var(--accent); border-radius: 14px; padding: 12px 16px; font-weight: 700; margin: 18px 0; background: #FFF8F2; }
+ol, ul { margin: 6px 0 6px 18px; padding: 0; }
+li { margin: 3px 0; }
+.appendix { font-size: 9pt; }
+.appendix td, .appendix th { padding: 4px 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <img class="logo" src="{{ logo_white }}" alt="INERTIS">
+  <div class="rule"></div>
+  <div class="label">Collision reconstruction report</div>
+  <h1>{{ case.case_name }}</h1>
+  <div><span class="badge" style="background: {{ summary.tier.colour }}">{{ summary.tier.label }}</span></div>
+  <table class="kv">
+    <tr><td>Case number</td><td>{{ case.case_number or "not given" }}</td></tr>
+    <tr><td>Investigator / organisation</td><td>{{ case.investigator or "not given" }}</td></tr>
+    <tr><td>Location</td><td>{{ case.location or "not given" }}</td></tr>
+    <tr><td>Incident date</td><td>{{ case.incident_date or "not given" }}</td></tr>
+    <tr><td>Report generated</td><td>{{ generated }}</td></tr>
+    <tr><td>Video file</td><td>{{ video.filename }}</td></tr>
+    <tr><td>Video SHA-256</td><td class="mono">{{ video.sha256 }}</td></tr>
+    <tr><td>Video</td><td>{{ video.desc }}</td></tr>
+    <tr><td>Software version</td><td>{{ software_version }}</td></tr>
+    <tr><td>Configuration hash (SHA-256)</td><td class="mono">{{ config_hash.sha256 }}</td></tr>
+    <tr><td>Job id</td><td class="mono">{{ job_id }}</td></tr>
+  </table>
+  {% if case.notes %}<h3 style="color:#fff">Notes from the investigator</h3><p style="white-space: pre-wrap">{{ case.notes }}</p>{% endif %}
+  <div class="foot"><b>{{ disclaimer }}</b> Produced automatically on this computer, without manual input.</div>
+</section>
+
+<!-- ============================== SUMMARY ============================== -->
+<section class="break">
+  <div class="runhead"><img src="{{ logo_black }}" alt="INERTIS"><span class="label">{{ case.case_name }}</span></div>
+  <h2>Summary</h2>
+  <p>The software looked for a collision between two vehicles in the video. It then estimated where and when the
+  vehicles touched, and how fast each one moved before and after. Every figure is a <b>range</b>: the true value
+  should lie inside it, but the software cannot be more precise from one video.</p>
+
+  <div class="tier-box nobreak" style="border-left-color: {{ summary.tier.colour }}">
+    <span class="badge" style="background: {{ summary.tier.colour }}">{{ summary.tier.label }}</span>
+    <p style="margin-top:8px">{{ summary.tier.explain }}</p>
+    {% if summary.reasons %}<p class="muted" style="margin-bottom:2px">Reasons:</p>
+    <ul>{% for r in summary.reasons %}<li>{{ r }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  {% if summary.reconstructed %}
+  <div class="fact"><div class="k">Result</div><div>{{ summary.status }}</div></div>
+  <div class="fact"><div class="k">Estimated impact time window</div><div>{{ summary.impact.text if summary.impact else "not available" }}</div></div>
+  <div class="fact"><div class="k">Point of contact</div><div>{{ summary.contact.text if summary.contact else "not available" }}</div></div>
+  {% for s in summary.speeds %}
+  <div class="fact nobreak"><div class="k"><span class="chip" style="background: {{ s.identity_colour }}"></span>{{ s.name }} speed</div>
+    <div>
+      {% set th = thumbs.get(s.track_id) %}{% if th %}<img class="thumb" src="{{ th }}" alt="{{ s.name }}">{% endif %}
+      Before impact: <b>{{ s.pre.text }}</b>{% if s.pre.estimated and not s.pre.hidden %}<span class="est">ESTIMATED</span>{% endif %}<br>
+      After impact: <b>{{ s.post.text }}</b>{% if s.post.estimated and not s.post.hidden %}<span class="est">ESTIMATED</span>{% endif %}
+    </div></div>
+  {% endfor %}
+  {% if summary.estimated_mode %}<p class="muted">ESTIMATED means the speeds come from the vehicle paths alone. A full
+  physics solution was not possible for this video.</p>{% endif %}
+  {% else %}
+  <div class="fact"><div class="k">Result</div><div>{{ summary.status }}. No replay, impact time, point of contact or
+  speeds are given for this video.</div></div>
+  {% endif %}
+  {% if summary.flag_notes %}<h3>Quality notes</h3><ul>{% for f in summary.flag_notes %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+  <div class="disclaimer">{{ disclaimer }}</div>
+</section>
+
+<!-- ============================== IMAGES ============================== -->
+{% if images %}
+<section class="break">
+  <h2>Replay key frames</h2>
+  <p>All images are drawn from the reconstruction data of this case and show only the two collision vehicles,
+  Vehicle A and Vehicle B. Solid lines are measured; dashed lines and dashed outlines are extrapolated, not measured.
+  The road photo under the paths is this video's own picture, flattened to a top-down view. The vehicle bodies show the estimated size and position. They are
+  not photographs of the vehicles.</p>
+  {% for im in images %}
+  <figure class="nobreak"><img src="{{ im.src }}" alt="{{ im.caption }}"><figcaption>{{ im.caption }}</figcaption></figure>
+  {% endfor %}
+</section>
+{% endif %}
+
+<!-- ============================== METHOD ============================== -->
+<section class="break">
+  <h2>How the result was produced</h2>
+  <ol>
+    <li><b>Checking the video.</b> Length, frame timing, sharpness and camera movement are measured.</li>
+    <li><b>Finding and following vehicles.</b> A vehicle detector finds cars, trucks and buses in every frame, and a
+    tracker links them over time.</li>
+    <li><b>Measuring the road.</b> The road surface and the camera position are estimated automatically from the
+    picture, so that positions in the image can be turned into metres on the road.</li>
+    <li><b>Looking for the contact.</b> Pairs of vehicles whose paths meet are scored. The most likely pair and the time
+    window of the contact are chosen.</li>
+    <li><b>Speeds and replay.</b> Speeds before and after the contact come from the measured paths. Where possible they
+    are checked with a physics model of the impact (momentum and energy). Uncertainty is carried through as ranges.</li>
+    <li><b>Quality check.</b> Fixed rules turn the warnings into one of three labels: NO QUALITY FLAGS, FLAGGED or NOT
+    RECONSTRUCTED.</li>
+  </ol>
+  <p>All of this runs automatically on this computer. No person picked the time, the place or the vehicles, and the
+  video was not sent anywhere.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>One camera gives only one view. Distances along the line of sight are less certain than distances across the picture.</li>
+    <li>Vehicle sizes and masses are typical values for the vehicle class, not measurements of these vehicles.</li>
+    <li>The software was tested on research benchmarks of real crash videos. It was right in only a minority of
+    cases there, so treat every output as a starting point for checking, never as a finding.</li>
+    <li>Low resolution, missing frames, blur, night, rain or a moving camera make the results less reliable. The
+    quality label and its reasons say which of these apply.</li>
+    <li>Vehicle names (A, B) follow the order in which the vehicles appear in the video. They say nothing about roles or responsibility.</li>
+    <li>Where a vehicle's track ends before it stops, its later motion is extrapolated from its last tracked motion,
+    the Stage 9 post-impact speed when available, and a friction range (configuration). It is drawn dashed and is not a measurement.</li>
+    <li>The 3D replay is a visual aid. Its models, colours, wheel motion and optional impact effects are for display only and are not evidence.</li>
+  </ul>
+  <div class="disclaimer">{{ disclaimer }}</div>
+</section>
+
+<!-- ============================== APPENDIX ============================== -->
+<section class="break appendix">
+  <h2>Appendix: technical detail</h2>
+  <p class="muted">Technical names are kept here so a specialist can trace each figure to its source file.</p>
+
+  <h3>A1. Pipeline result</h3>
+  <table class="kv">
+    <tr><td>Stage 8 status</td><td>{{ tech.v4.status }}</td></tr>
+    <tr><td>Collision pair (track ids)</td><td>{{ tech.v4.pair }}</td></tr>
+    <tr><td>Contact window t_range_s</td><td>{{ tech.v4.t_range_s }}</td></tr>
+    <tr><td>Stage 1 gate</td><td>{{ tech.v4.gate }}</td></tr>
+    <tr><td>Stage 9 mode</td><td>{{ tech.stage9_status }}</td></tr>
+    <tr><td>Tier / badge</td><td>{{ tech.triage.tier }} / {{ tech.triage.badge }}</td></tr>
+    <tr><td>Tier 3 reason codes</td><td>{{ tech.triage.tier3_reasons }}</td></tr>
+    <tr><td>Tier 2 reason codes</td><td>{{ tech.triage.tier2_reasons }}</td></tr>
+    <tr><td>Flag codes</td><td>{{ tech.triage.flag_codes }}</td></tr>
+    <tr><td>Pipeline wall time</td><td>{{ tech.pipeline_wall_s }} s</td></tr>
+  </table>
+
+  <h3>A2. Flags (verbatim)</h3>
+  <ul>{% for f in tech.flags %}<li class="mono">{{ f }}</li>{% else %}<li>none</li>{% endfor %}</ul>
+
+  <h3>A3. Stage 9 speed rows (m/s, raw, unchanged)</h3>
+  <table><tr><th>vehicle</th><th>quantity</th><th>kind</th><th>lo</th><th>hi</th><th>shown</th></tr>
+  {% for s in tech.speeds %}<tr><td>{{ s.name }}</td><td>{{ s.quantity }}</td><td>{{ s.kind }}</td><td>{{ s.lo }}</td><td>{{ s.hi }}</td><td>{{ s.shown }}</td></tr>{% endfor %}
+  </table>
+  <ul>{% for l in tech.stage9_lines %}<li class="mono">{{ l }}</li>{% endfor %}</ul>
+
+  <h3>A4. Thresholds used by the quality rules</h3>
+  <table class="kv">{% for k, v in tech.thresholds.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</table>
+
+  <h3>A5. Stage timings (measured on this computer)</h3>
+  <table><tr><th>stage</th><th>elapsed (s)</th></tr>
+  {% for s in tech.stages %}<tr><td>{{ s.name }}</td><td>{{ s.elapsed_s }}</td></tr>{% endfor %}</table>
+
+  <h3>A6. Pre-flight check</h3>
+  <table class="kv">{% for k, v in tech.preflight.items() %}<tr><td>{{ k }}</td><td class="mono">{{ v }}</td></tr>{% endfor %}</table>
+
+  <h3>A7. Collision vehicles: identity, colour and display model</h3>
+  <p class="mono">{{ tech.identity_rule }}</p>
+  <p>Other tracked vehicles (not drawn in the images, not part of the physics): <b>{{ tech.n_other_tracked }}</b>.</p>
+  <table><tr><th>name</th><th>track id</th><th>class</th><th>body colour (source)</th><th>display model (source)</th></tr>
+  {% for v in tech.vehicles %}<tr><td>{{ v.name }}</td><td>{{ v.track_id }}</td><td>{{ v["class"] }}</td>
+  <td>{{ v.body_colour }} ({{ v.body_colour_source }})</td><td>{{ v.model.model or v.model.procedural_class }} ({{ v.model.source }}: {{ v.model.reason }}){% if v.model.size_reliable == false %} <b>size not reliable</b>{% endif %}</td></tr>{% endfor %}</table>
+  <p>Display models: {{ tech.model_licences }}</p>
+
+  <h3>A8. Configuration</h3>
+  <table><tr><th>file</th><th>SHA-256</th></tr>
+  {% for f in config_hash.files %}<tr><td class="mono">{{ f.path }}</td><td class="mono">{{ f.sha256 }}</td></tr>{% endfor %}</table>
+  <p class="mono">Pipeline config: {{ tech.config_source }}</p>
+
+  <h3>A9. Post-impact display motion (extrapolation)</h3>
+  {% if tech.friction %}<p>Friction for the extrapolated parts: surface {{ tech.friction.surface }}, mu {{ tech.friction.mu_range }}
+  (midpoint {{ tech.friction.mu_mid }} for the drawn path), g = {{ tech.friction.g }} m/s&sup2;; source: {{ tech.friction.source }}.</p>{% endif %}
+  <table><tr><th>vehicle</th><th>continued</th><th>why</th><th>speed source</th><th>drawn length / stop range</th><th>yaw</th></tr>
+  {% for m in tech.motion %}<tr><td>{{ m.name }}</td><td>{{ "yes (dashed)" if m.extrapolated else "no" }}</td><td>{{ m.reason }}</td>
+  <td>{% if m.extrapolated %}{{ m.speed_source }}: tracked end {{ m.v_track_mps }} m/s, post {{ m.v_post_mps }} m/s, deceleration {{ m.decel_mps2 }} m/s&sup2;{% endif %}</td>
+  <td>{% if m.extrapolated %}{{ m.length_m }} m; stops within {{ m.stop_range_m }} m{% endif %}</td>
+  <td>{% if m.extrapolated %}{{ m.yaw_total_deg }} deg ({{ m.yaw_note }}){% endif %}</td></tr>{% else %}<tr><td colspan="6">no replay</td></tr>{% endfor %}</table>
+  {% if tech.separation %}<p class="muted">Box separation: {{ tech.separation.n_remaining }} remaining overlaps; {{ tech.separation.note }}.</p>{% endif %}
+
+  <h3>A10. Replay provenance</h3>
+  <p class="mono">{{ tech.replay_provenance }}</p>
+  <p class="mono">{{ tech.images_note }}</p>
+  <div class="disclaimer">{{ disclaimer }}</div>
+</section>
+</div>
+</body>
+</html>

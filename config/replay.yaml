@@ -1,0 +1,24 @@
+# Replay builder (src/inertis/replay/extended.py). DISPLAY ONLY: physics numbers are copied unchanged. All values are display choices (ASSUMPTION).
+schema: schemas/replay_extended.json
+colour:                       # A2: median colour inside each track's boxes
+  frames_per_track: 8         # evenly spaced over the eligible detections
+  min_box_h_px: 24            # smaller boxes give mostly road / blur
+  max_overlap_frac: 0.10      # skip a detection whose box is covered > 10 % by another box in that frame
+  inner_x: [0.30, 0.70]       # centre region of the box (fractions): body panel, avoids road at the sides
+  inner_y: [0.45, 0.80]       # below the windows, above the road / shadow
+context:                      # A3: other tracked vehicles
+  min_points: 5               # trajectory points needed to draw a context vehicle
+estimated:                    # A1: Stage 9 estimated mode
+  region_radius_m: 3.0        # contact reticle radius (no measured contact region exists in estimated mode)
+  banner: "ESTIMATED: contact not measured"
+source_globs:                 # where a clip's video is looked up when no path is given
+  - data/clips/{clip}.mp4
+size:                         # A4: body size per track, matched to the video boxes through the calibration camera
+  display_dims:               # metres; MUST equal app/static/viewer/vehicleFactory.js DIMS (tested)
+    car:   {L: 4.50, W: 1.85, H: 1.45}
+    truck: {L: 7.50, W: 2.45, H: 2.95}
+    bus:   {L: 11.00, W: 2.50, H: 3.10}
+  samples_per_track: 15
+  iterations: 2
+  clamp: [0.02, 5.0]          # display scale limits
+  flag_outside: [0.67, 1.5]   # scale outside this -> flag "calibration scale disagreement"

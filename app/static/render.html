@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inertis render</title>
+<!-- Headless render page for the report (src/inertis/report/enrich.py). Local files only. The page stays solid magenta
+     until the scene is drawn, so a failed render is detected and never used. Impact effects are OFF in report images. -->
+<script type="importmap">{ "imports": { "three": "/static/vendor/three/build/three.module.js", "three/addons/": "/static/vendor/three/examples/jsm/" } }</script>
+<link rel="stylesheet" href="/static/app/app.css">
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #ff00ff; overflow: hidden; }
+  #v3d { position: absolute; inset: 0; visibility: hidden; }
+  body.ready #v3d { visibility: visible; }
+</style>
+</head>
+<body>
+<div id="v3d" class="v3d"></div>
+<script type="module">
+import { CaseViewer } from '/static/viewer/case_viewer.js';
+const q = new URLSearchParams(location.search);
+(async () => {
+  const rep = await (await fetch(q.get('replay'))).json();
+  rep._texture_url = q.get('texture');
+  let identity = null;
+  try { const r = await fetch(q.get('identity')); if (r.ok) identity = await r.json(); } catch (e) { identity = null; }
+  const base = q.get('identity') ? q.get('identity').replace(/identity\.json$/, '') : '';
+  let motion = null;
+  try { if (q.get('motion')) { const r = await fetch(q.get('motion')); if (r.ok) motion = await r.json(); } } catch (e) { motion = null; }
+  const v = new CaseViewer(document.getElementById('v3d'), { effects: false, showOther: false, thumbUrl: (id, f) => `${base}thumbs/${f}` });
+  await v.load(rep, identity, motion);
+  v.setGhosts(false);
+  v.setPreset(q.get('preset') || 'cctv');
+  v.setTime(parseFloat(q.get('t') || '0'));
+  v.render();
+  window.__v = v;
+  document.body.classList.add('ready');
+  window.__rendered = true;
+})().catch((e) => { document.title = 'render error: ' + e; });
+</script>
+</body>
+</html>

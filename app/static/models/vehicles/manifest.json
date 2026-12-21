@@ -1,0 +1,245 @@
+{
+ "note": "Display only: sizes come from the replay, never from the model.",
+ "models": {
+  "sedan": {
+   "file": "sedan.glb",
+   "source_file": "sedan.glb",
+   "bytes": 184600,
+   "sha256": "df2ffacd38e02e3053d1ccafc4dc48d044de3ae762920a3815edbfe7ed455be5",
+   "paint": {
+    "mode": "texel_hue",
+    "hue_deg": 10.3,
+    "hue_tol_deg": 18.0,
+    "sat_min": 0.3,
+    "ref_rgb": [
+     232,
+     97,
+     71
+    ],
+    "ref_value": 0.91,
+    "body_area_share": 0.341
+   },
+   "wheels": [
+    "wheel-back-left",
+    "wheel-back-right",
+    "wheel-front-left",
+    "wheel-front-right"
+   ],
+   "forward_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "author": "Kenney (www.kenney.nl)",
+   "pack": "Car Kit 3.1",
+   "licence": "CC0 1.0 Universal",
+   "url": "https://opengameart.org/content/car-kit (also https://www.kenney.nl/assets/car-kit)",
+   "attribution": "Car Kit by Kenney (www.kenney.nl), CC0 1.0. Credit not required."
+  },
+  "hatchback": {
+   "file": "hatchback.glb",
+   "source_file": "hatchback-sports.glb",
+   "bytes": 210188,
+   "sha256": "845b1f19c408196577642e99919c73dd270618e2fa4c398f8707cc64faa066ae",
+   "paint": {
+    "mode": "texel_hue",
+    "hue_deg": 152.2,
+    "hue_tol_deg": 18.0,
+    "sat_min": 0.3,
+    "ref_rgb": [
+     90,
+     196,
+     135
+    ],
+    "ref_value": 0.769,
+    "body_area_share": 0.396
+   },
+   "wheels": [
+    "wheel-back-left",
+    "wheel-back-right",
+    "wheel-front-left",
+    "wheel-front-right"
+   ],
+   "forward_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "author": "Kenney (www.kenney.nl)",
+   "pack": "Car Kit 3.1",
+   "licence": "CC0 1.0 Universal",
+   "url": "https://opengameart.org/content/car-kit (also https://www.kenney.nl/assets/car-kit)",
+   "attribution": "Car Kit by Kenney (www.kenney.nl), CC0 1.0. Credit not required."
+  },
+  "suv": {
+   "file": "suv.glb",
+   "source_file": "suv.glb",
+   "bytes": 219948,
+   "sha256": "c6446aad5173f89aa1b8a61fd72fb203879cc7bba0faf659814c9a4c3c691428",
+   "paint": {
+    "mode": "texel_hue",
+    "hue_deg": 153.4,
+    "hue_tol_deg": 18.0,
+    "sat_min": 0.3,
+    "ref_rgb": [
+     67,
+     172,
+     124
+    ],
+    "ref_value": 0.675,
+    "body_area_share": 0.195
+   },
+   "wheels": [
+    "wheel-back",
+    "wheel-back-left",
+    "wheel-back-right",
+    "wheel-front-left",
+    "wheel-front-right"
+   ],
+   "forward_axis": [
+    0.0,
+    -0.09,
+    0.996
+   ],
+   "author": "Kenney (www.kenney.nl)",
+   "pack": "Car Kit 3.1",
+   "licence": "CC0 1.0 Universal",
+   "url": "https://opengameart.org/content/car-kit (also https://www.kenney.nl/assets/car-kit)",
+   "attribution": "Car Kit by Kenney (www.kenney.nl), CC0 1.0. Credit not required."
+  },
+  "pickup": {
+   "file": "pickup.glb",
+   "source_file": "truck.glb",
+   "bytes": 188744,
+   "sha256": "ab3a14621adaeac01e8d78877b241fb0a6c6a1a4d333c9cf311a33cff71366bc",
+   "paint": {
+    "mode": "texel_hue",
+    "hue_deg": 153.1,
+    "hue_tol_deg": 18.0,
+    "sat_min": 0.3,
+    "ref_rgb": [
+     61,
+     166,
+     121
+    ],
+    "ref_value": 0.651,
+    "body_area_share": 0.296
+   },
+   "wheels": [
+    "wheel-back-left",
+    "wheel-back-right",
+    "wheel-front-left",
+    "wheel-front-right"
+   ],
+   "forward_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "author": "Kenney (www.kenney.nl)",
+   "pack": "Car Kit 3.1",
+   "licence": "CC0 1.0 Universal",
+   "url": "https://opengameart.org/content/car-kit (also https://www.kenney.nl/assets/car-kit)",
+   "attribution": "Car Kit by Kenney (www.kenney.nl), CC0 1.0. Credit not required."
+  },
+  "van": {
+   "file": "van.glb",
+   "source_file": "van.glb",
+   "bytes": 188048,
+   "sha256": "b59efddda6c689408fb9b27c5d621d0458e0a24b03706049bd398b8de0527343",
+   "paint": {
+    "mode": "texel_hue",
+    "hue_deg": 224.1,
+    "hue_tol_deg": 18.0,
+    "sat_min": 0.3,
+    "ref_rgb": [
+     101,
+     142,
+     214
+    ],
+    "ref_value": 0.839,
+    "body_area_share": 0.398
+   },
+   "wheels": [
+    "wheel-back-left",
+    "wheel-back-right",
+    "wheel-front-left",
+    "wheel-front-right"
+   ],
+   "forward_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "author": "Kenney (www.kenney.nl)",
+   "pack": "Car Kit 3.1",
+   "licence": "CC0 1.0 Universal",
+   "url": "https://opengameart.org/content/car-kit (also https://www.kenney.nl/assets/car-kit)",
+   "attribution": "Car Kit by Kenney (www.kenney.nl), CC0 1.0. Credit not required."
+  },
+  "truck": {
+   "file": "truck.glb",
+   "source_file": "delivery.glb",
+   "bytes": 252672,
+   "sha256": "3a388290a751d9db7ef5df91ed62b44ea9dd55cfe4d6f027123ea15095593521",
+   "paint": {
+    "mode": "texel_hue",
+    "hue_deg": 150.8,
+    "hue_tol_deg": 18.0,
+    "sat_min": 0.3,
+    "ref_rgb": [
+     90,
+     196,
+     135
+    ],
+    "ref_value": 0.769,
+    "body_area_share": 0.304
+   },
+   "wheels": [
+    "wheel-back-left",
+    "wheel-back-right",
+    "wheel-front-left",
+    "wheel-front-right"
+   ],
+   "forward_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "author": "Kenney (www.kenney.nl)",
+   "pack": "Car Kit 3.1",
+   "licence": "CC0 1.0 Universal",
+   "url": "https://opengameart.org/content/car-kit (also https://www.kenney.nl/assets/car-kit)",
+   "attribution": "Car Kit by Kenney (www.kenney.nl), CC0 1.0. Credit not required."
+  },
+  "bus": {
+   "file": "bus.glb",
+   "source_file": "OBJ/BUS.obj (converted to GLB with trimesh)",
+   "bytes": 183236,
+   "sha256": "02c66a3d7c2c2d3fc81588d21bcfd3241d5b48610a296e5a370ba018a0e531fd",
+   "paint": {
+    "mode": "material",
+    "material_name": "Body"
+   },
+   "wheels": [
+    "wheel-back-left",
+    "wheel-back-right",
+    "wheel-front-left",
+    "wheel-front-right"
+   ],
+   "forward_axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "author": "ajanhallinta",
+   "pack": "3D Bus",
+   "licence": "CC0 1.0 Universal",
+   "url": "https://opengameart.org/content/3d-bus",
+   "attribution": "3D Bus by ajanhallinta (opengameart.org/users/ajanhallinta), CC0 1.0. Credit not required."
+  }
+ },
+ "not_available": {
+  "motorcycle": "no CC0/CC-BY GLB found that fits; two-wheelers are out of scope for the pipeline, so no two-wheeler model is shipped"
+ }
+}
