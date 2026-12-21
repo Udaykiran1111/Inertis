@@ -1,0 +1,9 @@
+# Speed validation (inertis_research.speed)
+seed: 20261209
+speed_validation:
+  segment_s: 120
+  vs13_n_clips: 60
+edge_fix:                        # detections touching the image border are dropped before the trajectory fit
+  border_margin_px: 2
+  min_window_points: 3
+  window_extend_max_s: 1.0
