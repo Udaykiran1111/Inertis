@@ -1,0 +1,25 @@
+# Labelled evaluation on simulated crash videos (inertis_research.evaluation.run_sim_eval). EVALUATION ONLY.
+# No data is included: point data_root at your own labelled set.
+label: "SIMULATED held-out test"
+data_root: data/sim_labelled
+labels_csv: labels.csv            # columns: rgb_path, type, accident_time, accident_frame, annotations_start_offset, no_frames, duration, width, height
+split_json: split.json            # keys test / val / train (video stems)
+annotations_dir: video_annotations  # <stem>.json/<stem>.json : base[iteration, objects[id, tag, 2d_bbox]], collision[iteration, ids, collision_bbox]
+out_dir: results/eval
+negative_type: single             # single-vehicle crashes = negatives for "two-vehicle collision"
+two_vehicle_types: [head-on, rear-end, sideswipe, t-bone]
+# CARLA semantic tags (annotation_classes.yaml) -> detector class names. Van -> car is an ASSUMPTION.
+tag_to_class: {12: person, 14: car, 15: truck, 16: bus, 18: motorcycle, 19: bicycle, 29: car}
+oracle_conf: 1.0
+stage8_units: pixel               # ASSUMPTION/protocol: Stage 8 pixel mode (no calibration). 1d-auto (MoGe-2) costs minutes per video on CPU; metric mode not evaluated here.
+match_iou_min: 0.5                # ASSUMPTION: detector track -> GT id if IoU >= 0.5 on most matched frames
+time_tolerances_s: [0.5, 1.0]
+decision_rule:                    # ASSUMPTION, fixed before results
+  detector_gap_pp: 15.0           # detector-mode correct-pair rate > 15 pp below oracle on TEST -> detector bottleneck
+  oracle_min_rate: 0.60           # oracle-mode correct-pair rate < 60 % on TEST -> Stage 8 logic bottleneck
+figure_dpi: 150
+n_demo_good: 3
+n_demo_failed: 3
+version: v1
+version_text: "v1 (Stage 8 as it was)"
+report_dir: results/eval/v1       # summary, tables, per-video copies, failures, figures, demo videos for this version

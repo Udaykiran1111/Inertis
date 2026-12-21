@@ -1,0 +1,32 @@
+# Labelled evaluation on real videos (inertis_research.evaluation.run_real_batch). EVALUATION ONLY: never train on these videos.
+# No data is included: point data_root at your own labelled set. The labels are read only by the scorer, never by the pipeline.
+label: "REAL held-out test"
+data_root: data/real_labelled
+labels_csv: labels.csv
+videos_dir: videos
+out_dir: results/real_eval
+stage8_version: v3
+negative_type: single              # (d) any collision / possible-collision verdict on a single clip = false accept
+time_tolerance_s: 1.0              # (b) |impact-time midpoint - accident_time| <= 1 s
+box_expand_norm: 0.05              # (c) labelled box (x1,y1,x2,y2, normalised) expanded by 0.05 on each side
+wilson_z: 1.96
+frozen_config_files:               # hashed before the test run; the test run refuses to start if any changed
+  - config/pipeline.yaml
+  - config/physics.yaml
+  - config/research/real_eval.yaml
+  - models/stage8_ranker_v2.json
+  - models/yolo26m_detrac/best.pt
+pipeline_overrides:
+  detector:
+    rescue:
+      enabled: false
+physics_overrides:
+  stage8:
+    merge_vanish:
+      enabled: false
+    temporal_prior:
+      enabled: false
+      weight: 0.0
+  stage9:
+    estimated:
+      enabled: true
